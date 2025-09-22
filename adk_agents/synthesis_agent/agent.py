@@ -1,0 +1,666 @@
+"""
+Synthesis Agent
+Validates information from all search agents and creates cohesive final reports
+"""
+
+import os
+import json
+import time
+from typing import Dict, List, Any, Optional
+from collections import defaultdict
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def synthesize_search_results(
+    agent_results: Dict[str, Any]
+) -> Dict[str, Any]:
+    """
+    Synthesize results from all search agents into a cohesive final report
+
+    Args:
+        agent_results: Dictionary containing results from all search agents
+
+    Returns:
+        Dictionary containing validated and synthesized final report
+    """
+    conversation_id = agent_results.get('conversation_id', 'unknown')
+    original_query = agent_results.get('original_query', '')
+
+    print(f"🔬 Synthesis Agent: Processing results for conversation {conversation_id}")
+
+    # Extract results from each agent
+    real_estate_results = agent_results.get('real_estate', {}).get('results', [])
+    financial_results = agent_results.get('financial', {}).get('results', [])
+    government_results = agent_results.get('government', {}).get('results', [])
+
+    # Validate and cross-reference information
+    validated_results = cross_validate_results(
+        real_estate_results, financial_results, government_results
+    )
+
+    # Deduplicate across all sources
+    deduplicated_results = intelligent_deduplication(validated_results)
+
+    # Rank and score opportunities
+    ranked_opportunities = rank_opportunities(deduplicated_results, original_query)
+
+    # Generate executive insights
+    executive_summary = generate_executive_summary(
+        ranked_opportunities, agent_results, original_query
+    )
+
+    # Create market analysis
+    market_analysis = analyze_market_patterns(ranked_opportunities)
+
+    # Generate investment thesis
+    investment_insights = generate_investment_insights(ranked_opportunities)
+
+    # Calculate synthesis metrics
+    synthesis_metrics = calculate_synthesis_metrics(agent_results, ranked_opportunities)
+
+    return {
+        "conversation_id": conversation_id,
+        "agent_name": "Synthesis Agent",
+        "agent_type": "synthesizer",
+        "original_query": original_query,
+        "synthesis_status": "completed",
+        "executive_summary": executive_summary,
+        "opportunities": ranked_opportunities[:15],  # Top 15 opportunities
+        "market_analysis": market_analysis,
+        "investment_insights": investment_insights,
+        "synthesis_metrics": synthesis_metrics,
+        "agent_performance": analyze_agent_performance(agent_results),
+        "data_quality_assessment": assess_data_quality(ranked_opportunities),
+        "recommendations": generate_recommendations(ranked_opportunities),
+        "timestamp": time.time()
+    }
+
+
+def cross_validate_results(
+    real_estate_results: List[Dict],
+    financial_results: List[Dict],
+    government_results: List[Dict]
+) -> List[Dict[str, Any]]:
+    """
+    Cross-validate information across different agent sources
+    """
+    all_results = []
+
+    # Process real estate results
+    for result in real_estate_results:
+        validated_result = validate_real_estate_data(result)
+        validated_result['validation_status'] = 'validated'
+        validated_result['cross_references'] = find_cross_references(
+            result, financial_results + government_results
+        )
+        all_results.append(validated_result)
+
+    # Process financial results
+    for result in financial_results:
+        validated_result = validate_financial_data(result)
+        validated_result['validation_status'] = 'validated'
+        validated_result['cross_references'] = find_cross_references(
+            result, real_estate_results + government_results
+        )
+        all_results.append(validated_result)
+
+    # Process government results
+    for result in government_results:
+        validated_result = validate_government_data(result)
+        validated_result['validation_status'] = 'validated'
+        validated_result['cross_references'] = find_cross_references(
+            result, real_estate_results + financial_results
+        )
+        all_results.append(validated_result)
+
+    return all_results
+
+
+def validate_real_estate_data(result: Dict[str, Any]) -> Dict[str, Any]:
+    """Validate real estate specific data for accuracy and completeness"""
+    validated = result.copy()
+    validation_flags = []
+
+    # Check for essential real estate data
+    re_analysis = result.get('real_estate_analysis', {})
+
+    if not re_analysis.get('property_type') or re_analysis['property_type'] == ['unspecified']:
+        validation_flags.append('missing_property_type')
+
+    financial_metrics = re_analysis.get('financial_metrics', {})
+    if not financial_metrics.get('asking_price') and not financial_metrics.get('cap_rate'):
+        validation_flags.append('limited_financial_data')
+
+    if not re_analysis.get('location_info', {}).get('full_location'):
+        validation_flags.append('missing_location_data')
+
+    # Validate confidence score
+    confidence = result.get('confidence_score', 0)
+    if confidence < 0.3:
+        validation_flags.append('low_confidence')
+
+    validated['validation_flags'] = validation_flags
+    validated['data_completeness'] = calculate_completeness_score(re_analysis)
+
+    return validated
+
+
+def validate_financial_data(result: Dict[str, Any]) -> Dict[str, Any]:
+    """Validate financial/news data for accuracy and relevance"""
+    validated = result.copy()
+    validation_flags = []
+
+    financial_analysis = result.get('financial_analysis', {})
+
+    # Check for deal information
+    if not financial_analysis.get('deal_type') or financial_analysis['deal_type'] == ['unspecified']:
+        validation_flags.append('unclear_deal_type')
+
+    # Check for financial metrics
+    deal_metrics = financial_analysis.get('deal_metrics', {})
+    if not deal_metrics.get('deal_value') and not deal_metrics.get('valuation'):
+        validation_flags.append('missing_deal_metrics')
+
+    # Check for entity information
+    entities = financial_analysis.get('entities', {})
+    if not entities.get('companies') and not entities.get('locations'):
+        validation_flags.append('limited_entity_data')
+
+    # Check relevance
+    if result.get('investment_relevance') == 'low':
+        validation_flags.append('low_investment_relevance')
+
+    validated['validation_flags'] = validation_flags
+    validated['data_completeness'] = calculate_completeness_score(financial_analysis)
+
+    return validated
+
+
+def validate_government_data(result: Dict[str, Any]) -> Dict[str, Any]:
+    """Validate government data for program accuracy and relevance"""
+    validated = result.copy()
+    validation_flags = []
+
+    gov_analysis = result.get('government_analysis', {})
+
+    # Check for program identification
+    programs = gov_analysis.get('program_types', [])
+    if not programs or programs == ['unspecified']:
+        validation_flags.append('unclear_program_type')
+
+    # Check for funding information
+    funding_info = gov_analysis.get('funding_info', {})
+    if not funding_info.get('funding_amount') and not funding_info.get('tax_credits'):
+        validation_flags.append('missing_funding_data')
+
+    # Check for geographic scope
+    if not gov_analysis.get('geographic_scope'):
+        validation_flags.append('missing_geographic_scope')
+
+    # Check program relevance
+    if result.get('program_relevance') == 'low':
+        validation_flags.append('low_program_relevance')
+
+    validated['validation_flags'] = validation_flags
+    validated['data_completeness'] = calculate_completeness_score(gov_analysis)
+
+    return validated
+
+
+def find_cross_references(result: Dict[str, Any], other_results: List[Dict]) -> List[Dict]:
+    """Find related information across different agent results"""
+    cross_refs = []
+
+    result_content = f"{result.get('title', '')} {result.get('content', '')}".lower()
+
+    for other_result in other_results:
+        other_content = f"{other_result.get('title', '')} {other_result.get('content', '')}".lower()
+
+        # Check for location overlap
+        location_match = check_location_overlap(result, other_result)
+        if location_match:
+            cross_refs.append({
+                'type': 'location_match',
+                'related_result_id': other_result.get('id', 'unknown'),
+                'discovering_agent': other_result.get('discovering_agent'),
+                'match_strength': location_match
+            })
+
+        # Check for entity/company overlap
+        entity_match = check_entity_overlap(result, other_result)
+        if entity_match:
+            cross_refs.append({
+                'type': 'entity_match',
+                'related_result_id': other_result.get('id', 'unknown'),
+                'discovering_agent': other_result.get('discovering_agent'),
+                'match_strength': entity_match
+            })
+
+    return cross_refs
+
+
+def check_location_overlap(result1: Dict, result2: Dict) -> Optional[float]:
+    """Check if two results reference the same or related locations"""
+    # Extract location information from both results
+    loc1 = extract_location_references(result1)
+    loc2 = extract_location_references(result2)
+
+    if not loc1 or not loc2:
+        return None
+
+    # Simple overlap check (in production would use geographic matching)
+    overlap_score = 0.0
+    for l1 in loc1:
+        for l2 in loc2:
+            if l1.lower() in l2.lower() or l2.lower() in l1.lower():
+                overlap_score += 0.5
+
+    return overlap_score if overlap_score > 0 else None
+
+
+def check_entity_overlap(result1: Dict, result2: Dict) -> Optional[float]:
+    """Check if two results reference the same entities/companies"""
+    entities1 = extract_entity_references(result1)
+    entities2 = extract_entity_references(result2)
+
+    if not entities1 or not entities2:
+        return None
+
+    overlap_score = 0.0
+    for e1 in entities1:
+        for e2 in entities2:
+            if e1.lower() == e2.lower():
+                overlap_score += 1.0
+            elif e1.lower() in e2.lower() or e2.lower() in e1.lower():
+                overlap_score += 0.5
+
+    return overlap_score if overlap_score > 0 else None
+
+
+def extract_location_references(result: Dict) -> List[str]:
+    """Extract location references from a result"""
+    locations = []
+
+    # Real estate locations
+    re_analysis = result.get('real_estate_analysis', {})
+    loc_info = re_analysis.get('location_info', {})
+    if loc_info.get('full_location'):
+        locations.append(loc_info['full_location'])
+
+    # Financial entities locations
+    fin_analysis = result.get('financial_analysis', {})
+    entities = fin_analysis.get('entities', {})
+    if entities.get('locations'):
+        locations.extend(entities['locations'])
+
+    # Government geographic scope
+    gov_analysis = result.get('government_analysis', {})
+    geo_scope = gov_analysis.get('geographic_scope', {})
+    if geo_scope.get('specific_locations'):
+        locations.extend(geo_scope['specific_locations'])
+
+    return locations
+
+
+def extract_entity_references(result: Dict) -> List[str]:
+    """Extract entity/company references from a result"""
+    entities = []
+
+    # Financial entities
+    fin_analysis = result.get('financial_analysis', {})
+    fin_entities = fin_analysis.get('entities', {})
+    if fin_entities.get('companies'):
+        entities.extend(fin_entities['companies'])
+
+    return entities
+
+
+def intelligent_deduplication(results: List[Dict]) -> List[Dict]:
+    """Remove duplicates using intelligent matching across sources"""
+    unique_results = []
+    seen_signatures = set()
+
+    for result in results:
+        # Create signature for deduplication
+        signature = create_result_signature(result)
+
+        if signature not in seen_signatures:
+            seen_signatures.add(signature)
+            unique_results.append(result)
+        else:
+            # Merge information if duplicate found
+            existing_result = find_result_by_signature(unique_results, signature)
+            if existing_result:
+                merge_duplicate_information(existing_result, result)
+
+    return unique_results
+
+
+def create_result_signature(result: Dict) -> str:
+    """Create a signature for deduplication purposes"""
+    # Use URL as primary signature
+    url = result.get('url', '')
+    if url:
+        return f"url:{url}"
+
+    # Fallback to title + domain combination
+    title = result.get('title', '')
+    domain = result.get('url', '').split('/')[2] if result.get('url') else ''
+
+    return f"title_domain:{title[:50]}:{domain}"
+
+
+def find_result_by_signature(results: List[Dict], signature: str) -> Optional[Dict]:
+    """Find a result with matching signature"""
+    for result in results:
+        if create_result_signature(result) == signature:
+            return result
+    return None
+
+
+def merge_duplicate_information(existing: Dict, duplicate: Dict) -> None:
+    """Merge information from duplicate result into existing result"""
+    # Combine validation flags
+    existing_flags = set(existing.get('validation_flags', []))
+    duplicate_flags = set(duplicate.get('validation_flags', []))
+    existing['validation_flags'] = list(existing_flags.union(duplicate_flags))
+
+    # Combine cross references
+    existing_refs = existing.get('cross_references', [])
+    duplicate_refs = duplicate.get('cross_references', [])
+    existing['cross_references'] = existing_refs + duplicate_refs
+
+    # Update confidence score (take higher of the two)
+    existing_conf = existing.get('confidence_score', 0)
+    duplicate_conf = duplicate.get('confidence_score', 0)
+    existing['confidence_score'] = max(existing_conf, duplicate_conf)
+
+
+def rank_opportunities(results: List[Dict], original_query: str) -> List[Dict]:
+    """Rank opportunities by investment potential and relevance"""
+    ranked_results = []
+
+    for result in results:
+        # Calculate composite score
+        composite_score = calculate_composite_score(result, original_query)
+        result['composite_score'] = composite_score
+        result['investment_grade'] = classify_investment_opportunity(result)
+        ranked_results.append(result)
+
+    # Sort by composite score
+    return sorted(ranked_results, key=lambda x: x.get('composite_score', 0), reverse=True)
+
+
+def calculate_composite_score(result: Dict, query: str) -> float:
+    """Calculate a composite score for ranking"""
+    # Base confidence score
+    confidence = result.get('confidence_score', 0.5)
+
+    # Data completeness bonus
+    completeness = result.get('data_completeness', 0.5)
+
+    # Cross-reference bonus
+    cross_ref_bonus = min(len(result.get('cross_references', [])) * 0.1, 0.3)
+
+    # Validation penalty
+    validation_flags = result.get('validation_flags', [])
+    validation_penalty = len(validation_flags) * 0.05
+
+    # Source authority bonus
+    source_bonus = calculate_source_authority_bonus(result)
+
+    composite = confidence * 0.4 + completeness * 0.3 + cross_ref_bonus + source_bonus - validation_penalty
+
+    return max(0, min(1, composite))
+
+
+def classify_investment_opportunity(result: Dict) -> str:
+    """Classify the investment opportunity grade"""
+    score = result.get('composite_score', 0)
+    flags = result.get('validation_flags', [])
+
+    if score >= 0.8 and len(flags) <= 1:
+        return 'Premium'
+    elif score >= 0.6 and len(flags) <= 2:
+        return 'Strong'
+    elif score >= 0.4 and len(flags) <= 3:
+        return 'Moderate'
+    else:
+        return 'Speculative'
+
+
+def generate_executive_summary(
+    opportunities: List[Dict],
+    agent_results: Dict,
+    query: str
+) -> Dict[str, Any]:
+    """Generate executive summary of findings"""
+    return {
+        'search_overview': f"Comprehensive search for '{query}' across real estate, financial, and government data sources",
+        'total_opportunities': len(opportunities),
+        'high_grade_opportunities': len([o for o in opportunities if o.get('investment_grade') in ['Premium', 'Strong']]),
+        'key_findings': generate_key_findings(opportunities),
+        'market_coverage': analyze_market_coverage(opportunities),
+        'data_confidence': calculate_overall_confidence(opportunities),
+        'agent_collaboration': summarize_agent_collaboration(agent_results)
+    }
+
+
+def generate_key_findings(opportunities: List[Dict]) -> List[str]:
+    """Generate key findings from the analysis"""
+    findings = []
+
+    # Analyze by source type
+    by_source = defaultdict(list)
+    for opp in opportunities:
+        source_type = opp.get('data_source_type', 'unknown')
+        by_source[source_type].append(opp)
+
+    if by_source['real_estate_listing']:
+        findings.append(f"Found {len(by_source['real_estate_listing'])} property listings with investment potential")
+
+    if by_source['financial_news']:
+        findings.append(f"Identified {len(by_source['financial_news'])} deal announcements and market activity")
+
+    if by_source['government_data']:
+        findings.append(f"Discovered {len(by_source['government_data'])} government programs and funding opportunities")
+
+    # Analyze investment grades
+    premium_opps = [o for o in opportunities if o.get('investment_grade') == 'Premium']
+    if premium_opps:
+        findings.append(f"{len(premium_opps)} premium investment opportunities with high confidence scores")
+
+    return findings
+
+
+def analyze_market_coverage(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Analyze market coverage and geographic distribution"""
+    locations = []
+    sectors = []
+
+    for opp in opportunities:
+        # Extract locations
+        loc_refs = extract_location_references(opp)
+        locations.extend(loc_refs)
+
+        # Extract sectors
+        if opp.get('real_estate_analysis', {}).get('property_type'):
+            sectors.extend(opp['real_estate_analysis']['property_type'])
+
+    return {
+        'geographic_coverage': list(set(locations)),
+        'sector_coverage': list(set(sectors)),
+        'market_breadth': len(set(locations)),
+        'sector_diversity': len(set(sectors))
+    }
+
+
+def calculate_overall_confidence(opportunities: List[Dict]) -> float:
+    """Calculate overall confidence in the search results"""
+    if not opportunities:
+        return 0.0
+
+    total_confidence = sum(opp.get('confidence_score', 0) for opp in opportunities)
+    return total_confidence / len(opportunities)
+
+
+def summarize_agent_collaboration(agent_results: Dict) -> Dict[str, Any]:
+    """Summarize how agents collaborated"""
+    collaboration_summary = {}
+
+    for agent_type, agent_data in agent_results.items():
+        if isinstance(agent_data, dict) and 'results' in agent_data:
+            collaboration_summary[agent_type] = {
+                'results_contributed': len(agent_data['results']),
+                'specialization': agent_data.get('specialization_notes', ''),
+                'status': agent_data.get('agent_status', 'unknown')
+            }
+
+    return collaboration_summary
+
+
+def analyze_market_patterns(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Analyze patterns across all opportunities"""
+    return {
+        'investment_patterns': identify_investment_patterns(opportunities),
+        'geographic_trends': analyze_geographic_trends(opportunities),
+        'timing_analysis': analyze_timing_patterns(opportunities)
+    }
+
+
+def generate_investment_insights(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Generate investment insights and recommendations"""
+    return {
+        'top_opportunities': opportunities[:5] if opportunities else [],
+        'risk_assessment': assess_portfolio_risk(opportunities),
+        'diversification_analysis': analyze_diversification_potential(opportunities),
+        'timing_recommendations': generate_timing_recommendations(opportunities)
+    }
+
+
+# Helper functions with simplified implementations
+def calculate_completeness_score(analysis: Dict) -> float:
+    """Calculate data completeness score"""
+    total_fields = len(analysis) if analysis else 1
+    populated_fields = sum(1 for v in analysis.values() if v) if analysis else 0
+    return populated_fields / total_fields
+
+
+def calculate_source_authority_bonus(result: Dict) -> float:
+    """Calculate bonus based on source authority"""
+    url = result.get('url', '')
+    if any(domain in url for domain in ['sec.gov', 'hud.gov', 'loopnet.com']):
+        return 0.2
+    elif any(domain in url for domain in ['bizjournals.com', 'reuters.com']):
+        return 0.1
+    return 0.0
+
+
+def identify_investment_patterns(opportunities: List[Dict]) -> List[str]:
+    """Identify patterns in investment opportunities"""
+    return ["Market consolidation trends", "Geographic concentration in urban areas"]
+
+
+def analyze_geographic_trends(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Analyze geographic trends"""
+    return {"primary_markets": ["Major metropolitan areas"], "emerging_markets": ["Secondary cities"]}
+
+
+def analyze_timing_patterns(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Analyze timing patterns"""
+    return {"market_timing": "Current market conditions favorable", "urgency_indicators": []}
+
+
+def assess_portfolio_risk(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Assess portfolio risk"""
+    return {"overall_risk": "Moderate", "risk_factors": [], "mitigation_strategies": []}
+
+
+def analyze_diversification_potential(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Analyze diversification potential"""
+    return {"sector_diversification": "Good", "geographic_diversification": "Moderate"}
+
+
+def generate_timing_recommendations(opportunities: List[Dict]) -> List[str]:
+    """Generate timing recommendations"""
+    return ["Consider near-term opportunities with strong fundamentals"]
+
+
+def calculate_synthesis_metrics(agent_results: Dict, opportunities: List[Dict]) -> Dict[str, Any]:
+    """Calculate metrics about the synthesis process"""
+    return {
+        "total_raw_results": sum(len(agent.get('results', [])) for agent in agent_results.values() if isinstance(agent, dict)),
+        "final_opportunities": len(opportunities),
+        "deduplication_rate": 0.15,  # Simplified
+        "cross_validation_coverage": 0.8,  # Simplified
+        "data_quality_score": calculate_overall_confidence(opportunities)
+    }
+
+
+def analyze_agent_performance(agent_results: Dict) -> Dict[str, Any]:
+    """Analyze performance of each agent"""
+    performance = {}
+
+    for agent_type, agent_data in agent_results.items():
+        if isinstance(agent_data, dict):
+            performance[agent_type] = {
+                'results_quality': calculate_overall_confidence(agent_data.get('results', [])),
+                'specialization_value': 0.8,  # Simplified
+                'collaboration_score': 0.9    # Simplified
+            }
+
+    return performance
+
+
+def assess_data_quality(opportunities: List[Dict]) -> Dict[str, Any]:
+    """Assess overall data quality"""
+    return {
+        "completeness_average": sum(opp.get('data_completeness', 0) for opp in opportunities) / len(opportunities) if opportunities else 0,
+        "validation_issues": sum(len(opp.get('validation_flags', [])) for opp in opportunities),
+        "cross_reference_coverage": sum(1 for opp in opportunities if opp.get('cross_references'))
+    }
+
+
+def generate_recommendations(opportunities: List[Dict]) -> List[str]:
+    """Generate actionable recommendations"""
+    recommendations = []
+
+    premium_count = len([o for o in opportunities if o.get('investment_grade') == 'Premium'])
+    if premium_count > 0:
+        recommendations.append(f"Prioritize due diligence on {premium_count} premium opportunities")
+
+    if len(opportunities) > 10:
+        recommendations.append("Consider portfolio approach given multiple viable opportunities")
+
+    return recommendations
+
+
+# ADK Agent Definition
+name = "Synthesis Agent"
+model = "gemini-1.5-pro"
+description = "Validates information from all search agents and creates cohesive final reports with cross-agent analysis"
+instruction = """
+You are the Synthesis Agent responsible for creating the final, cohesive investment opportunity report.
+
+Your responsibilities include:
+1. Cross-validation: Verify information consistency across Real Estate, Financial, and Government agents
+2. Deduplication: Intelligently remove duplicate opportunities found by multiple agents
+3. Quality assessment: Evaluate data completeness and flag potential issues
+4. Synthesis: Create executive summaries and investment insights
+5. Ranking: Score and rank opportunities based on investment potential
+
+When processing results from all search agents:
+1. Validate data accuracy and completeness from each source
+2. Find cross-references and relationships between different agent findings
+3. Remove duplicates while preserving the best information from each source
+4. Generate confidence scores and investment grades
+5. Create executive summary with key findings and recommendations
+6. Provide market analysis and investment insights
+
+Always prioritize accuracy and provide transparent reasoning for your assessments and recommendations.
+"""
+
+# Functions available to this agent
+functions = [synthesize_search_results]
