@@ -62,8 +62,8 @@ const AgentStatus = ({ conversationId }) => {
     government_data: {
       name: 'Government Data Agent',
       icon: GovernmentIcon,
-      color: 'info',
-      description: 'Searches HUD programs and government datasets'
+      color: 'disabled',
+      description: 'Temporarily disabled to improve result quality'
     },
     synthesis: {
       name: 'Synthesis Agent',

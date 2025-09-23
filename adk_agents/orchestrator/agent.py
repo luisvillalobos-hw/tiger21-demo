@@ -240,8 +240,8 @@ def plan_agent_tasks_ai(query: str, ai_analysis: Dict[str, Any], sources: List[s
             "ai_focus": financial_metrics
         })
 
-    # Government Agent - enhanced with AI insights
-    if agent_assignment.get('government', True) or 'government' in sources:
+    # Government Agent - DISABLED (causing false reports and issues)
+    if False and (agent_assignment.get('government', True) or 'government' in sources):
         investment_focus = entities.get('investment_focus', [])
 
         gov_enhanced = f"{enhanced_terms} affordable housing tax credits"
@@ -305,8 +305,8 @@ def plan_agent_tasks(query: str, sources: List[str]) -> List[Dict[str, Any]]:
             "max_results": 8
         })
 
-    # Government Data Agent - always include for comprehensive coverage
-    if is_government_query(query) or 'government' in sources or not sources:
+    # Government Data Agent - DISABLED (causing false reports and issues)
+    if False and (is_government_query(query) or 'government' in sources or not sources):
         tasks.append({
             "agent_name": "Government Data Agent",
             "agent_type": "government",

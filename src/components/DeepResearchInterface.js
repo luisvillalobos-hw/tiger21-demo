@@ -44,7 +44,8 @@ const ContentWrapper = styled(Container)(({ theme }) => ({
   maxWidth: '768px !important',
   width: '100%',
   margin: '0 auto',
-  padding: theme.spacing(3),
+  padding: theme.spacing(3, 2),
+  overflow: 'visible',
 }));
 
 const MessagesContainer = styled(Box)(({ theme }) => ({
@@ -52,6 +53,7 @@ const MessagesContainer = styled(Box)(({ theme }) => ({
   overflowY: 'auto',
   paddingBottom: theme.spacing(12),
   marginBottom: theme.spacing(8),
+  padding: theme.spacing(0, 1),
   '&::-webkit-scrollbar': {
     width: '6px',
   },
@@ -106,6 +108,7 @@ const AgentMessage = styled(Box)(({ theme, isResearching }) => ({
   lineHeight: 1.75,
   color: '#374151',
   position: 'relative',
+  margin: isResearching ? theme.spacing(1, 2) : theme.spacing(1, 0),
   backgroundImage: isResearching ?
     'linear-gradient(#ffffff, #ffffff), linear-gradient(45deg, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #f59e0b, #22c55e)' :
     'none',

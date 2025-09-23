@@ -81,7 +81,7 @@ const SearchInterface = ({ searchQueryFromChat }) => {
           agent_config: {
             real_estate: { enabled: true },
             financial_news: { enabled: true },
-            government_data: { enabled: true }
+            government_data: { enabled: false }
           }
         }),
       });
@@ -287,9 +287,9 @@ const SearchInterface = ({ searchQueryFromChat }) => {
           </Grid>
           <Grid item xs={12} sm={4}>
             <Box sx={{ display: 'flex', alignItems: 'center', mb: 1 }}>
-              <GovernmentIcon sx={{ mr: 1, color: 'success.main' }} />
-              <Typography variant="body2">
-                <strong>Government Agent:</strong> HUD programs, LIHTC data
+              <GovernmentIcon sx={{ mr: 1, color: 'grey.400' }} />
+              <Typography variant="body2" sx={{ color: 'grey.500' }}>
+                <strong>Government Agent:</strong> Temporarily disabled
               </Typography>
             </Box>
           </Grid>
