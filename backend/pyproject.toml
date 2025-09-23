@@ -1,0 +1,25 @@
+[project]
+name = "tiger21-backend"
+version = "0.1.0"
+description = "Tiger21 Deal Sourcing Platform - ADK Multi-Agent Backend"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi==0.117.1",
+    "uvicorn[standard]==0.36.0",
+    "pydantic==2.11.9",
+    "pydantic-settings==2.10.1",
+    "python-dotenv==1.1.1",
+    "websockets==15.0.1",
+    "requests==2.32.5",
+    "google-cloud-firestore==2.19.0",
+    "python-multipart==0.0.20",
+    "httpx==0.28.1"
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
