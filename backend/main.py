@@ -25,7 +25,7 @@ from adk_agents.government_agent.agent import search_government_opportunities
 from adk_agents.synthesis_agent.agent import synthesize_search_results
 
 # Import API routers
-from app.api import search, conversations, opportunities, reports, chat
+from app.api import search, conversations, opportunities, reports, chat, status
 from app.core.config import settings
 from app.services.conversation_manager import ConversationManager
 
@@ -64,6 +64,7 @@ app.include_router(conversations.router, prefix="/api/conversations", tags=["con
 app.include_router(opportunities.router, prefix="/api/opportunities", tags=["opportunities"])
 app.include_router(reports.router, prefix="/api/reports", tags=["reports"])
 app.include_router(chat.router, prefix="/api/chat", tags=["chat"])
+app.include_router(status.router, prefix="/api/status", tags=["status"])
 
 @app.get("/")
 async def root():

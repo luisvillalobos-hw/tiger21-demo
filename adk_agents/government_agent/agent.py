@@ -6,14 +6,20 @@ Specialized in searching government datasets, HUD programs, and affordable housi
 import os
 import json
 import re
+import asyncio
 from typing import Dict, List, Any, Optional
 import requests
 from dotenv import load_dotenv
+import sys
+
+# Add backend to path for service imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'backend'))
+from app.services.tavily_service import tavily_service
 
 load_dotenv()
 
 
-def search_government_opportunities(
+async def search_government_opportunities(
     task_instruction: Dict[str, Any]
 ) -> Dict[str, Any]:
     """
@@ -32,14 +38,24 @@ def search_government_opportunities(
 
     print(f"🏛️ Government Agent: Executing search for '{query}'")
 
-    # Initialize Tavily search tool
-    tavily = TavilySearchTool()
+    # Government specific domains for focused searches
+    government_domains = domains or [
+        'hud.gov',
+        'treasury.gov',
+        'sba.gov',
+        'usda.gov',
+        'cdfifund.gov',
+        'fhfa.gov',
+        'fanniemae.com',
+        'freddiemac.com'
+    ]
 
-    # Execute search with government data focus
-    search_results = tavily.search(
+    # Execute search with government data focus using centralized service
+    search_results = await tavily_service.search(
         query=query,
-        domains=domains,
-        max_results=max_results
+        max_results=max_results,
+        include_domains=government_domains,
+        search_depth="basic"
     )
 
     # Process and analyze results with government data expertise
@@ -323,57 +339,20 @@ def calculate_government_confidence(result: Dict[str, Any], government_analysis:
     return min(base_confidence, 1.0)
 
 
-class TavilySearchTool:
-    """Tavily search integration for government data agent"""
+# Wrapper function for backward compatibility
+def search_government_opportunities_sync(task_instruction: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Synchronous wrapper for the async search function
+    """
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        return loop.run_until_complete(search_government_opportunities(task_instruction))
+    finally:
+        loop.close()
 
-    def __init__(self):
-        self.api_key = os.getenv('TAVILY_API_KEY')
-        self.base_url = "https://api.tavily.com"
-
-    def search(self, query: str, domains: List[str], max_results: int) -> Dict[str, Any]:
-        """Execute Tavily search with government data focus"""
-
-        if not self.api_key:
-            return self._get_mock_results(query, domains)
-
-        try:
-            payload = {
-                "api_key": self.api_key,
-                "query": query,
-                "include_domains": domains,
-                "max_results": max_results,
-                "search_depth": "basic"
-            }
-
-            response = requests.post(f"{self.base_url}/search", json=payload, timeout=30)
-            response.raise_for_status()
-            return response.json()
-
-        except Exception as e:
-            print(f"Tavily API error in Government Agent: {e}")
-            return self._get_mock_results(query, domains)
-
-    def _get_mock_results(self, query: str, domains: List[str]) -> Dict[str, Any]:
-        """Generate mock government data results for development"""
-        return {
-            "query": query,
-            "results": [
-                {
-                    "title": f"LIHTC Allocation Available - {query.split()[0] if query else 'State'} Housing Authority",
-                    "url": "https://huduser.gov/portal/datasets/lihtc-allocation-2024",
-                    "content": f"State housing authority announces $45 million in Low Income Housing Tax Credits (LIHTC) available for {query.split()[0] if query else 'affordable housing'} development. 9% competitive credits available for new construction and substantial rehabilitation projects. Application deadline March 15, 2024. Projects must serve tenants at 60% AMI or below.",
-                    "score": 0.91,
-                    "published_date": "2024-01-10T14:00:00Z"
-                },
-                {
-                    "title": f"HUD Choice Neighborhoods Grant - {query.split()[0] if query else 'Urban'} Redevelopment",
-                    "url": "https://hud.gov/program_offices/public_indian_housing/programs/ph/cn",
-                    "content": f"HUD announces $35 million Choice Neighborhoods implementation grant for {query.split()[0] if query else 'downtown'} redevelopment. Grant supports transformation of distressed public housing and surrounding neighborhood. Requires private investment partnerships and mixed-income development approach.",
-                    "score": 0.84,
-                    "published_date": "2024-01-12T11:30:00Z"
-                }
-            ]
-        }
+# For backward compatibility, keep the sync version as the main export
+search_government_opportunities_main = search_government_opportunities_sync
 
 
 # ADK Agent Definition
@@ -400,4 +379,4 @@ Always prioritize official government sources and established industry organizat
 """
 
 # Functions available to this agent
-functions = [search_government_opportunities]
+functions = [search_government_opportunities_sync]

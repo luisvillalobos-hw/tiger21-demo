@@ -2,7 +2,7 @@
 name = "tiger21-backend"
 version = "0.1.0"
 description = "Tiger21 Deal Sourcing Platform - ADK Multi-Agent Backend"
-readme = "README.md"
+# readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi==0.117.1",
@@ -14,7 +14,9 @@ dependencies = [
     "requests==2.32.5",
     "google-cloud-firestore==2.19.0",
     "python-multipart==0.0.20",
-    "httpx==0.28.1"
+    "httpx==0.28.1",
+    "tavily-python>=0.7.12",
+    "google-generativeai>=0.8.5",
 ]
 
 [build-system]

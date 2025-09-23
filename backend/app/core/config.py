@@ -7,7 +7,8 @@ from typing import List
 import os
 from dotenv import load_dotenv
 
-load_dotenv()
+# Load .env from parent directory
+load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".env"))
 
 class Settings(BaseSettings):
     """Application settings"""

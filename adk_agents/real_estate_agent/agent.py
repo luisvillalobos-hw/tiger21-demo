@@ -6,14 +6,20 @@ Specialized in searching property listings and real estate platforms
 import os
 import json
 import re
+import asyncio
 from typing import Dict, List, Any, Optional
 import requests
 from dotenv import load_dotenv
+import sys
+
+# Add backend to path for service imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'backend'))
+from app.services.tavily_service import tavily_service
 
 load_dotenv()
 
 
-def search_real_estate_opportunities(
+async def search_real_estate_opportunities(
     task_instruction: Dict[str, Any]
 ) -> Dict[str, Any]:
     """
@@ -32,14 +38,22 @@ def search_real_estate_opportunities(
 
     print(f"🏢 Real Estate Agent: Executing search for '{query}'")
 
-    # Initialize Tavily search tool
-    tavily = TavilySearchTool()
+    # Real estate specific domains for focused searches
+    real_estate_domains = domains or [
+        'loopnet.com',
+        'crexi.com',
+        'realtor.com',
+        'commercial.realtor.com',
+        'reonomy.com',
+        'brevitas.com'
+    ]
 
-    # Execute search with real estate focus
-    search_results = tavily.search(
+    # Execute search with real estate focus using centralized service
+    search_results = await tavily_service.search(
         query=query,
-        domains=domains,
-        max_results=max_results
+        max_results=max_results,
+        include_domains=real_estate_domains,
+        search_depth="basic"
     )
 
     # Process and analyze results with real estate expertise
@@ -310,57 +324,20 @@ def calculate_re_confidence(result: Dict[str, Any], property_analysis: Dict[str,
     return min(base_confidence, 1.0)
 
 
-class TavilySearchTool:
-    """Tavily search integration"""
+# Wrapper function for backward compatibility
+def search_real_estate_opportunities_sync(task_instruction: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Synchronous wrapper for the async search function
+    """
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        return loop.run_until_complete(search_real_estate_opportunities(task_instruction))
+    finally:
+        loop.close()
 
-    def __init__(self):
-        self.api_key = os.getenv('TAVILY_API_KEY')
-        self.base_url = "https://api.tavily.com"
-
-    def search(self, query: str, domains: List[str], max_results: int) -> Dict[str, Any]:
-        """Execute Tavily search"""
-
-        if not self.api_key:
-            return self._get_mock_results(query, domains)
-
-        try:
-            payload = {
-                "api_key": self.api_key,
-                "query": query,
-                "include_domains": domains,
-                "max_results": max_results,
-                "search_depth": "basic"
-            }
-
-            response = requests.post(f"{self.base_url}/search", json=payload, timeout=30)
-            response.raise_for_status()
-            return response.json()
-
-        except Exception as e:
-            print(f"Tavily API error in Real Estate Agent: {e}")
-            return self._get_mock_results(query, domains)
-
-    def _get_mock_results(self, query: str, domains: List[str]) -> Dict[str, Any]:
-        """Generate mock real estate results for development"""
-        return {
-            "query": query,
-            "results": [
-                {
-                    "title": f"Prime Multifamily Investment - {query.split()[0] if query else 'Downtown'}",
-                    "url": "https://loopnet.com/listing/123-multifamily-property",
-                    "content": "Exceptional 120-unit multifamily property in prime downtown location. 95,000 SF, 6.2% cap rate, value-add opportunity with below-market rents. $8.5M asking price. Strong cash flow potential and appreciation upside in growing market.",
-                    "score": 0.89,
-                    "published_date": "2024-01-15T10:00:00Z"
-                },
-                {
-                    "title": f"Class A Office Building - {query.split()[0] if query else 'Metro Area'}",
-                    "url": "https://crexi.com/property/office-building-456",
-                    "content": "Class A office building for sale in metro area. 75,000 SF, 85% occupied with stable tenant base including Fortune 500 companies. $4.2M asking price, 7.1% cap rate, financing available. Prime downtown location with parking.",
-                    "score": 0.82,
-                    "published_date": "2024-01-14T14:30:00Z"
-                }
-            ]
-        }
+# For backward compatibility, keep the sync version as the main export
+search_real_estate_opportunities_main = search_real_estate_opportunities_sync
 
 
 # ADK Agent Definition
@@ -387,4 +364,4 @@ Always prioritize properties with clear financial metrics and strong fundamental
 """
 
 # Functions available to this agent
-functions = [search_real_estate_opportunities]
+functions = [search_real_estate_opportunities_sync]

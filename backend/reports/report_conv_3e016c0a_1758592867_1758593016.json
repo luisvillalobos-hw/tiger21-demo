@@ -1,0 +1,465 @@
+{
+  "title": "Investment Opportunities Report - Multifamily properties in Los Angeles",
+  "generated_at": "2025-09-22T20:03:36.718053",
+  "metadata": {
+    "query": "Multifamily properties in Los Angeles",
+    "conversation_id": "conv_3e016c0a_1758592867",
+    "total_opportunities": 9
+  },
+  "sections": [
+    {
+      "type": "executive_summary",
+      "title": "Executive Summary",
+      "content": {
+        "search_overview": "Comprehensive search for 'Multifamily properties in Los Angeles' across real estate, financial, and government data sources",
+        "total_opportunities": 9,
+        "high_grade_opportunities": 3,
+        "key_findings": [
+          "Found 3 property listings with investment potential",
+          "Identified 3 deal announcements and market activity",
+          "Discovered 3 government programs and funding opportunities"
+        ],
+        "data_confidence": 0.9333333333333333
+      }
+    },
+    {
+      "type": "opportunities",
+      "title": "Investment Opportunities",
+      "content": {
+        "count": 9,
+        "average_confidence": 0.933,
+        "items": [
+          {
+            "title": "Prime Multifamily Investment Opportunity - Multifamily",
+            "summary": "Exceptional 120-unit multifamily property in prime Multifamily location. 95,000 SF, 6.2% cap rate, value-add opportunity with below-market rents. $8.5M asking price. Strong cash flow potential and app",
+            "source": {
+              "url": "https://www.loopnet.com/listing/123-main-st/",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.79,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily"
+              ],
+              "financial_metrics": {
+                "cap_rate": "6.2%",
+                "asking_price": "$8",
+                "cash_flow_mentioned": true
+              },
+              "location_info": {},
+              "investment_indicators": [
+                "value_add_opportunity",
+                "growth_potential"
+              ],
+              "property_details": {
+                "square_footage": "95000",
+                "year_built": "1985"
+              }
+            }
+          },
+          {
+            "title": "HUD Announces $2.8 Billion in Low-Income Housing Tax Credits",
+            "summary": "U.S. Department of Housing and Urban Development announces allocation of $2.8 billion in Low-Income Housing Tax Credits for 2024. Program will support development of approximately 95,000 affordable re",
+            "source": {
+              "url": "https://www.hud.gov/press/press_releases_media_advisories/HUD_No_24_001",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.68,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "lihtc",
+                "hud_programs"
+              ],
+              "funding_info": {
+                "funding_amount": "$2"
+              },
+              "eligibility_criteria": [
+                "income_limits"
+              ],
+              "geographic_scope": {},
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "Class A Office Building For Sale - Multifamily Metro",
+            "summary": "Class A office building for sale in Multifamily metro area. 75,000 SF, 85% occupied with stable tenant base including Fortune 500 companies. $4.2M asking price, 7.1% cap rate, assumable financing avai",
+            "source": {
+              "url": "https://www.crexi.com/properties/office-building-456",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.65,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily",
+                "office"
+              ],
+              "financial_metrics": {
+                "cap_rate": "7.1%",
+                "asking_price": "$4"
+              },
+              "location_info": {
+                "area_descriptors": [
+                  "downtown",
+                  "metro"
+                ]
+              },
+              "investment_indicators": [
+                "financing_available",
+                "prime_location"
+              ],
+              "property_details": {
+                "square_footage": "75000"
+              }
+            }
+          },
+          {
+            "title": "Industrial Warehouse Complex - Multifamily",
+            "summary": "Modern industrial warehouse complex in Multifamily. 150,000 SF distribution facility, 100% leased to credit tenants. $12M asking price, 8.5% cap rate. Triple net lease structure with annual rent escal",
+            "source": {
+              "url": "https://www.realtor.com/commercial/property-789",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.59,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily",
+                "industrial"
+              ],
+              "financial_metrics": {
+                "cap_rate": "8.5%"
+              },
+              "location_info": {},
+              "investment_indicators": [
+                "stable_income"
+              ],
+              "property_details": {
+                "square_footage": "150000"
+              }
+            }
+          },
+          {
+            "title": "Opportunity Zones: 2023 Performance Report",
+            "summary": "Treasury Department releases comprehensive report on Opportunity Zone program performance. Over $75 billion in private capital invested since program inception. Commercial real estate represents 65% o",
+            "source": {
+              "url": "https://www.treasury.gov/opportunity-zones/2023-report",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.59,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "opportunity_zones"
+              ],
+              "funding_info": {
+                "funding_amount": "$75"
+              },
+              "eligibility_criteria": [
+                "income_limits"
+              ],
+              "geographic_scope": {
+                "scope": "state"
+              },
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "Commercial Real Estate Transaction Volume Increases 25% YoY",
+            "summary": "Q4 2023 commercial real estate transaction volume reached $85 billion, representing 25% year-over-year growth. Multifamily and industrial sectors led activity with cap rate compression in primary mark",
+            "source": {
+              "url": "https://www.realestatefinance.com/market-report-2024",
+              "domain": "",
+              "type": "financial_news"
+            },
+            "metrics": {
+              "confidence_score": 0.8,
+              "composite_score": 0.52,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Financial/News Agent",
+              "timestamp": ""
+            },
+            "financial_analysis": {
+              "deal_type": [
+                "real_estate_transaction",
+                "expansion"
+              ],
+              "deal_metrics": {
+                "deal_value": "$85 billion"
+              },
+              "entities": {
+                "sectors": [
+                  "real estate"
+                ]
+              },
+              "financial_signals": [
+                "growth_opportunity"
+              ],
+              "market_context": {
+                "positive_market_signals": [],
+                "negative_market_signals": [],
+                "timing_references": [
+                  "q4"
+                ]
+              }
+            }
+          },
+          {
+            "title": "Private Equity Firm Announces New Real Estate Opportunity Fund",
+            "summary": "Leading private equity firm launches $1.2 billion opportunity fund targeting distressed and value-add commercial real estate. Focus on office-to-residential conversions, retail repositioning, and indu",
+            "source": {
+              "url": "https://www.peihub.com/private-equity-real-estate-fund/",
+              "domain": "",
+              "type": "financial_news"
+            },
+            "metrics": {
+              "confidence_score": 0.8,
+              "composite_score": 0.52,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Financial/News Agent",
+              "timestamp": ""
+            },
+            "financial_analysis": {
+              "deal_type": [
+                "real_estate_transaction"
+              ],
+              "deal_metrics": {
+                "deal_value": "$1.2 billion"
+              },
+              "entities": {
+                "sectors": [
+                  "real estate",
+                  "retail"
+                ]
+              },
+              "financial_signals": [
+                "distressed_situation"
+              ],
+              "market_context": {
+                "positive_market_signals": [],
+                "negative_market_signals": []
+              }
+            }
+          },
+          {
+            "title": "USDA Rural Development Funding Opportunities",
+            "summary": "USDA Rural Development announces $400 million in funding for multifamily housing preservation and development in rural communities. Programs include direct loans, loan guarantees, and rental assistanc",
+            "source": {
+              "url": "https://www.rd.usda.gov/programs-services/multi-family-housing-programs",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.48,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "usda_rural"
+              ],
+              "funding_info": {
+                "funding_amount": "$400 million"
+              },
+              "eligibility_criteria": [
+                "income_limits"
+              ],
+              "geographic_scope": {},
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "Real Estate Investment Fund Raises $500M for Multifamily Acquisitions",
+            "summary": "Major real estate investment fund announces successful capital raise of $500 million focused on acquiring value-add multifamily properties in primary markets. Fund targets 15-20% IRR with 2.0x equity ",
+            "source": {
+              "url": "https://www.globest.com/2024/01/15/fund-raises-500m/",
+              "domain": "",
+              "type": "financial_news"
+            },
+            "metrics": {
+              "confidence_score": 0.8,
+              "composite_score": 0.46,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Financial/News Agent",
+              "timestamp": ""
+            },
+            "financial_analysis": {
+              "deal_type": [
+                "acquisition",
+                "real_estate_transaction"
+              ],
+              "deal_metrics": {
+                "deal_value": "$500 million"
+              },
+              "entities": {
+                "sectors": [
+                  "real estate"
+                ]
+              },
+              "financial_signals": [],
+              "market_context": {
+                "positive_market_signals": [],
+                "negative_market_signals": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "market_analysis",
+      "title": "Market Analysis",
+      "content": {
+        "investment_patterns": [
+          "Market consolidation trends",
+          "Geographic concentration in urban areas"
+        ],
+        "geographic_trends": {
+          "primary_markets": [
+            "Major metropolitan areas"
+          ],
+          "emerging_markets": [
+            "Secondary cities"
+          ]
+        },
+        "timing_analysis": {
+          "market_timing": "Current market conditions favorable",
+          "urgency_indicators": []
+        }
+      }
+    },
+    {
+      "type": "agent_performance",
+      "title": "Agent Performance Analysis",
+      "content": {
+        "real_estate": {
+          "results_quality": 1.0,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        },
+        "financial": {
+          "results_quality": 0.8,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        },
+        "government": {
+          "results_quality": 1.0,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        }
+      }
+    }
+  ],
+  "charts": [
+    {
+      "type": "pie",
+      "title": "Investment Grade Distribution",
+      "data": [
+        {
+          "label": "Strong",
+          "value": 3
+        },
+        {
+          "label": "Moderate",
+          "value": 6
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "title": "Opportunities by Agent",
+      "data": [
+        {
+          "label": "Real Estate Agent",
+          "value": 3
+        },
+        {
+          "label": "Government Data Agent",
+          "value": 3
+        },
+        {
+          "label": "Financial/News Agent",
+          "value": 3
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "title": "Confidence Score Distribution",
+      "data": [
+        {
+          "label": "0-0.3",
+          "value": 0
+        },
+        {
+          "label": "0.3-0.5",
+          "value": 0
+        },
+        {
+          "label": "0.5-0.7",
+          "value": 0
+        },
+        {
+          "label": "0.7-0.9",
+          "value": 3
+        },
+        {
+          "label": "0.9-1.0",
+          "value": 6
+        }
+      ]
+    }
+  ]
+}

@@ -6,36 +6,55 @@ Validates information from all search agents and creates cohesive final reports
 import os
 import json
 import time
+import asyncio
 from typing import Dict, List, Any, Optional
 from collections import defaultdict
 from dotenv import load_dotenv
+import sys
+
+# Add backend to path for service imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'backend'))
+from app.services.gemini_service import gemini_service
 
 load_dotenv()
 
 
-def synthesize_search_results(
+async def synthesize_search_results_async(
     agent_results: Dict[str, Any]
 ) -> Dict[str, Any]:
     """
-    Synthesize results from all search agents into a cohesive final report
+    AI-powered synthesis using Gemini to create comprehensive investment reports
 
     Args:
         agent_results: Dictionary containing results from all search agents
 
     Returns:
-        Dictionary containing validated and synthesized final report
+        Dictionary containing AI-synthesized final report
     """
     conversation_id = agent_results.get('conversation_id', 'unknown')
     original_query = agent_results.get('original_query', '')
 
-    print(f"🔬 Synthesis Agent: Processing results for conversation {conversation_id}")
+    print(f"🔬 AI Synthesis Agent: Processing results for conversation {conversation_id}")
 
     # Extract results from each agent
     real_estate_results = agent_results.get('real_estate', {}).get('results', [])
     financial_results = agent_results.get('financial', {}).get('results', [])
     government_results = agent_results.get('government', {}).get('results', [])
 
-    # Validate and cross-reference information
+    # Prepare agent results for AI analysis
+    agent_result_summary = {
+        'real_estate': agent_results.get('real_estate', {}),
+        'financial': agent_results.get('financial', {}),
+        'government': agent_results.get('government', {})
+    }
+
+    # Use Gemini to synthesize results into comprehensive report
+    synthesis_result = await gemini_service.synthesize_results(
+        query=original_query,
+        agent_results=agent_result_summary
+    )
+
+    # Traditional validation and deduplication for backup
     validated_results = cross_validate_results(
         real_estate_results, financial_results, government_results
     )
@@ -46,26 +65,34 @@ def synthesize_search_results(
     # Rank and score opportunities
     ranked_opportunities = rank_opportunities(deduplicated_results, original_query)
 
-    # Generate executive insights
+    # Generate executive insights using traditional methods as fallback
     executive_summary = generate_executive_summary(
         ranked_opportunities, agent_results, original_query
     )
 
-    # Create market analysis
+    # Create market analysis (traditional backup)
     market_analysis = analyze_market_patterns(ranked_opportunities)
 
-    # Generate investment thesis
+    # Generate investment thesis (traditional backup)
     investment_insights = generate_investment_insights(ranked_opportunities)
 
     # Calculate synthesis metrics
     synthesis_metrics = calculate_synthesis_metrics(agent_results, ranked_opportunities)
 
-    return {
+    # Combine AI synthesis with traditional analysis
+    final_report = {
         "conversation_id": conversation_id,
-        "agent_name": "Synthesis Agent",
+        "agent_name": "AI-Powered Synthesis Agent",
         "agent_type": "synthesizer",
         "original_query": original_query,
         "synthesis_status": "completed",
+
+        # AI-Generated Content (Primary)
+        "ai_synthesis": synthesis_result.get("synthesis", ""),
+        "ai_total_opportunities": synthesis_result.get("total_opportunities", 0),
+        "ai_model_used": synthesis_result.get("model_used", "gemini-1.5-pro"),
+
+        # Traditional Analysis (Backup/Validation)
         "executive_summary": executive_summary,
         "opportunities": ranked_opportunities[:15],  # Top 15 opportunities
         "market_analysis": market_analysis,
@@ -74,8 +101,25 @@ def synthesize_search_results(
         "agent_performance": analyze_agent_performance(agent_results),
         "data_quality_assessment": assess_data_quality(ranked_opportunities),
         "recommendations": generate_recommendations(ranked_opportunities),
-        "timestamp": time.time()
+
+        # Metadata
+        "timestamp": time.time(),
+        "ai_usage": synthesis_result.get("usage", {}),
+        "agents_used": synthesis_result.get("agents_used", [])
     }
+
+    return final_report
+
+def synthesize_search_results(agent_results: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Synchronous wrapper for the async synthesis function
+    """
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        return loop.run_until_complete(synthesize_search_results_async(agent_results))
+    finally:
+        loop.close()
 
 
 def cross_validate_results(

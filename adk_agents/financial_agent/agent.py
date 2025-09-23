@@ -6,14 +6,20 @@ Specialized in searching financial news, SEC filings, and deal announcements
 import os
 import json
 import re
+import asyncio
 from typing import Dict, List, Any, Optional
 import requests
 from dotenv import load_dotenv
+import sys
+
+# Add backend to path for service imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..', '..', 'backend'))
+from app.services.tavily_service import tavily_service
 
 load_dotenv()
 
 
-def search_financial_opportunities(
+async def search_financial_opportunities(
     task_instruction: Dict[str, Any]
 ) -> Dict[str, Any]:
     """
@@ -32,14 +38,26 @@ def search_financial_opportunities(
 
     print(f"💰 Financial Agent: Executing search for '{query}'")
 
-    # Initialize Tavily search tool
-    tavily = TavilySearchTool()
+    # Financial/news specific domains for focused searches
+    financial_domains = domains or [
+        'sec.gov',
+        'reuters.com',
+        'bloomberg.com',
+        'wsj.com',
+        'ft.com',
+        'marketwatch.com',
+        'cnbc.com',
+        'globest.com',
+        'bisnow.com',
+        'commercialobserver.com'
+    ]
 
-    # Execute search with financial focus
-    search_results = tavily.search(
+    # Execute search with financial focus using centralized service
+    search_results = await tavily_service.search(
         query=query,
-        domains=domains,
-        max_results=max_results
+        max_results=max_results,
+        include_domains=financial_domains,
+        search_depth="basic"
     )
 
     # Process and analyze results with financial expertise
@@ -320,57 +338,20 @@ def calculate_financial_confidence(result: Dict[str, Any], financial_analysis: D
     return min(base_confidence, 1.0)
 
 
-class TavilySearchTool:
-    """Tavily search integration for financial agent"""
+# Wrapper function for backward compatibility
+def search_financial_opportunities_sync(task_instruction: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Synchronous wrapper for the async search function
+    """
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    try:
+        return loop.run_until_complete(search_financial_opportunities(task_instruction))
+    finally:
+        loop.close()
 
-    def __init__(self):
-        self.api_key = os.getenv('TAVILY_API_KEY')
-        self.base_url = "https://api.tavily.com"
-
-    def search(self, query: str, domains: List[str], max_results: int) -> Dict[str, Any]:
-        """Execute Tavily search with financial focus"""
-
-        if not self.api_key:
-            return self._get_mock_results(query, domains)
-
-        try:
-            payload = {
-                "api_key": self.api_key,
-                "query": query,
-                "include_domains": domains,
-                "max_results": max_results,
-                "search_depth": "basic"
-            }
-
-            response = requests.post(f"{self.base_url}/search", json=payload, timeout=30)
-            response.raise_for_status()
-            return response.json()
-
-        except Exception as e:
-            print(f"Tavily API error in Financial Agent: {e}")
-            return self._get_mock_results(query, domains)
-
-    def _get_mock_results(self, query: str, domains: List[str]) -> Dict[str, Any]:
-        """Generate mock financial results for development"""
-        return {
-            "query": query,
-            "results": [
-                {
-                    "title": f"Major Real Estate Investment Deal - {query.split()[0] if query else 'Market'}",
-                    "url": "https://bizjournals.com/news/real-estate-deal-123",
-                    "content": f"Investment firm acquires {query.split()[0] if query else 'portfolio'} property portfolio for $125 million. The acquisition includes 8 multifamily properties totaling 950 units across growing metropolitan markets. Deal valued at 6.8% cap rate with significant value-add potential through renovations and rent optimization.",
-                    "score": 0.87,
-                    "published_date": "2024-01-15T09:30:00Z"
-                },
-                {
-                    "title": f"Strategic Partnership Announcement - {query.split()[0] if query else 'Investment'} Sector",
-                    "url": "https://reuters.com/business/partnership-announcement-456",
-                    "content": f"Leading investment management company announces strategic partnership to expand {query.split()[0] if query else 'real estate'} investment capabilities. Partnership expected to unlock $500M in new investment opportunities over next 24 months, focusing on value-add and development projects.",
-                    "score": 0.79,
-                    "published_date": "2024-01-14T16:45:00Z"
-                }
-            ]
-        }
+# For backward compatibility, keep the sync version as the main export
+search_financial_opportunities_main = search_financial_opportunities_sync
 
 
 # ADK Agent Definition
@@ -397,4 +378,4 @@ Always prioritize recent deals and announcements with clear financial metrics fr
 """
 
 # Functions available to this agent
-functions = [search_financial_opportunities]
+functions = [search_financial_opportunities_sync]

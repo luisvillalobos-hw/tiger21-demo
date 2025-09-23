@@ -1,0 +1,471 @@
+{
+  "title": "Investment Opportunities Report - Multifamily properties in Los Angeles",
+  "generated_at": "2025-09-23T02:45:53.033036",
+  "metadata": {
+    "query": "Multifamily properties in Los Angeles",
+    "conversation_id": "conv_2ff8ccae_1758595347",
+    "total_opportunities": 15
+  },
+  "sections": [
+    {
+      "type": "executive_summary",
+      "title": "Executive Summary",
+      "content": {
+        "search_overview": "Comprehensive search for 'Multifamily properties in Los Angeles' across real estate, financial, and government data sources",
+        "total_opportunities": 23,
+        "high_grade_opportunities": 3,
+        "key_findings": [
+          "Found 10 property listings with investment potential",
+          "Identified 7 deal announcements and market activity",
+          "Discovered 6 government programs and funding opportunities"
+        ],
+        "data_confidence": 0.7565217391304349
+      }
+    },
+    {
+      "type": "opportunities",
+      "title": "Investment Opportunities",
+      "content": {
+        "count": 15,
+        "average_confidence": 0.827,
+        "items": [
+          {
+            "title": "California | HUD.gov / U.S. Department of Housing and Urban ...",
+            "summary": "*   Santa Clara County Homelessness Prevention System (HPS): provides assistance to low-income families or individuals who are **at-risk of losing their housing**. Need More Help?[![Image 14: [Back to",
+            "source": {
+              "url": "http://www.hud.gov/states/california",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 0.95,
+              "composite_score": 0.66,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "hud_programs",
+                "public_housing"
+              ],
+              "funding_info": {},
+              "eligibility_criteria": [
+                "income_limits"
+              ],
+              "geographic_scope": {
+                "scope": "national"
+              },
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "Los Angeles, CA Multifamily Properties for Sale",
+            "summary": "See 68 Los Angeles, CA Multifamily Properties for Sale on the #1 commercial real estate marketplace online.",
+            "source": {
+              "url": "https://www.loopnet.com/search/multifamily-properties/los-angeles-ca/for-sale/",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 0.95,
+              "composite_score": 0.65,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily"
+              ],
+              "financial_metrics": {},
+              "location_info": {
+                "city": "Los Angeles",
+                "state": "CA",
+                "full_location": "Los Angeles, CA"
+              },
+              "investment_indicators": [],
+              "property_details": {}
+            }
+          },
+          {
+            "title": "Apartment Buildings for Sale in Los Angeles County, CA",
+            "summary": "See thousands of Los Angeles County, CA Apartment Buildings for Sale on the #1 commercial real estate website.",
+            "source": {
+              "url": "https://www.loopnet.com/search/apartment-buildings/los-angeles-county-ca/for-sale/",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 0.95,
+              "composite_score": 0.65,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily"
+              ],
+              "financial_metrics": {},
+              "location_info": {
+                "city": "Los Angeles County",
+                "state": "CA",
+                "full_location": "Los Angeles County, CA"
+              },
+              "investment_indicators": [],
+              "property_details": {}
+            }
+          },
+          {
+            "title": "Helping the Unhoused in Los Angeles",
+            "summary": "In 2020, Freddie Mac provided a $11.8 million low-income housing tax credit (LIHTC) equity investment to the National Equity Fund, LA Family Housing and the",
+            "source": {
+              "url": "https://www.freddiemac.com/about/helping-the-unhoused-in-los-angeles",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 0.9,
+              "composite_score": 0.55,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "lihtc"
+              ],
+              "funding_info": {
+                "funding_amount": "$11.8 million"
+              },
+              "eligibility_criteria": [
+                "income_limits"
+              ],
+              "geographic_scope": {
+                "specific_locations": [
+                  "National Equity Fund, LA"
+                ],
+                "scope": "national"
+              },
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "Los Angeles, CA Multifamily Properties for Sale",
+            "summary": "Search multifamily property for sale in Los Angeles, CA and explore 600 apartment and multifamily listings on Crexi's marketplace. Currently, there are",
+            "source": {
+              "url": "https://www.crexi.com/properties/CA/Los_Angeles/Multifamily",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 0.95,
+              "composite_score": 0.45,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily"
+              ],
+              "financial_metrics": {},
+              "location_info": {
+                "city": "Los Angeles",
+                "state": "CA",
+                "full_location": "Los Angeles, CA"
+              },
+              "investment_indicators": [],
+              "property_details": {}
+            }
+          },
+          {
+            "title": "Los Angeles CA Allocation Plan",
+            "summary": "The proposed HOME-ARP programs discussed included: Affordable Housing Managed. Pipeline, Project Homekey, and the Eviction Defense Program.",
+            "source": {
+              "url": "https://www.hud.gov/sites/dfiles/CPD/documents/HOME-ARP/ALLOCATIONPLANS/LosAngelesCAAllocationPlan.pdf",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 0.8,
+              "composite_score": 0.44,
+              "investment_grade": "Speculative"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "unspecified"
+              ],
+              "funding_info": {},
+              "eligibility_criteria": [
+                "use_restrictions"
+              ],
+              "geographic_scope": {},
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "This Week's LA Deal Sheet (October 27, 2024)",
+            "summary": "Oct 27, 2024\u2014CBRE sold a 32-unitmultifamily propertyat 15741 Blaine Ave. in Bellflower to a private investor for $5.6M. The selling price represents",
+            "source": {
+              "url": "https://www.bisnow.com/los-angeles/news/deal-sheet/this-weeks-la-deal-sheet-126509",
+              "domain": "",
+              "type": "financial_news"
+            },
+            "metrics": {
+              "confidence_score": 0.8,
+              "composite_score": 0.4,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Financial/News Agent",
+              "timestamp": ""
+            },
+            "financial_analysis": {
+              "deal_type": [
+                "divestiture"
+              ],
+              "deal_metrics": {
+                "deal_value": "$5"
+              },
+              "entities": {},
+              "financial_signals": [],
+              "market_context": {
+                "positive_market_signals": [],
+                "negative_market_signals": []
+              }
+            }
+          },
+          {
+            "title": "Los Angeles",
+            "summary": "Los Angeles' original leading source for commercial real estate news, analysis, trends, events and resources in office, industrial, retail, multifamily, hotel, healthcare and net lease property sector",
+            "source": {
+              "url": "https://www.globest.com/markets/los-angeles/",
+              "domain": "",
+              "type": "financial_news"
+            },
+            "metrics": {
+              "confidence_score": 0.65,
+              "composite_score": 0.35,
+              "investment_grade": "Speculative"
+            },
+            "discovery": {
+              "agent": "Financial/News Agent",
+              "timestamp": ""
+            },
+            "financial_analysis": {
+              "deal_type": [
+                "merger",
+                "real_estate_transaction",
+                "expansion"
+              ],
+              "deal_metrics": {},
+              "entities": {
+                "sectors": [
+                  "healthcare",
+                  "real estate",
+                  "retail",
+                  "logistics"
+                ]
+              },
+              "financial_signals": [
+                "growth_opportunity"
+              ],
+              "market_context": {
+                "positive_market_signals": [],
+                "negative_market_signals": [],
+                "geographic_scope": [
+                  "national"
+                ]
+              }
+            }
+          },
+          {
+            "title": "Los Angeles, CA Multi Family Homes & Duplexes for Sale",
+            "summary": "Browse 2295 multi family homes for sale in Los Angeles, CA. Explore duplex and triplex listings to find your ideal property.",
+            "source": {
+              "url": "https://www.realtor.com/realestateandhomes-search/Los-Angeles_CA/type-multi-family-home",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 0.8,
+              "composite_score": 0.34,
+              "investment_grade": "Speculative"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "unspecified"
+              ],
+              "financial_metrics": {},
+              "location_info": {
+                "city": "Los Angeles",
+                "state": "CA",
+                "full_location": "Los Angeles, CA"
+              },
+              "investment_indicators": [],
+              "property_details": {}
+            }
+          },
+          {
+            "title": "Westwood, Los Angeles Multi Family Homes & Duplexes ...",
+            "summary": "Browse 10 multi family homes for sale in Westwood, Los Angeles, CA. Explore duplex and triplex listings to find your ideal property.",
+            "source": {
+              "url": "https://www.realtor.com/realestateandhomes-search/Westwood_Los-Angeles_CA/type-multi-family-home",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 0.8,
+              "composite_score": 0.34,
+              "investment_grade": "Speculative"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "unspecified"
+              ],
+              "financial_metrics": {},
+              "location_info": {
+                "city": "Los Angeles",
+                "state": "CA",
+                "full_location": "Los Angeles, CA"
+              },
+              "investment_indicators": [],
+              "property_details": {}
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "market_analysis",
+      "title": "Market Analysis",
+      "content": {
+        "investment_patterns": [
+          "Market consolidation trends",
+          "Geographic concentration in urban areas"
+        ],
+        "geographic_trends": {
+          "primary_markets": [
+            "Major metropolitan areas"
+          ],
+          "emerging_markets": [
+            "Secondary cities"
+          ]
+        },
+        "timing_analysis": {
+          "market_timing": "Current market conditions favorable",
+          "urgency_indicators": []
+        }
+      }
+    },
+    {
+      "type": "agent_performance",
+      "title": "Agent Performance Analysis",
+      "content": {
+        "real_estate": {
+          "results_quality": 0.84,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        },
+        "financial": {
+          "results_quality": 0.629,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        },
+        "government": {
+          "results_quality": 0.767,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        }
+      }
+    }
+  ],
+  "charts": [
+    {
+      "type": "pie",
+      "title": "Investment Grade Distribution",
+      "data": [
+        {
+          "label": "Strong",
+          "value": 3
+        },
+        {
+          "label": "Moderate",
+          "value": 3
+        },
+        {
+          "label": "Speculative",
+          "value": 9
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "title": "Opportunities by Agent",
+      "data": [
+        {
+          "label": "Government Data Agent",
+          "value": 4
+        },
+        {
+          "label": "Real Estate Agent",
+          "value": 9
+        },
+        {
+          "label": "Financial/News Agent",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "title": "Confidence Score Distribution",
+      "data": [
+        {
+          "label": "0-0.3",
+          "value": 0
+        },
+        {
+          "label": "0.3-0.5",
+          "value": 0
+        },
+        {
+          "label": "0.5-0.7",
+          "value": 2
+        },
+        {
+          "label": "0.7-0.9",
+          "value": 8
+        },
+        {
+          "label": "0.9-1.0",
+          "value": 5
+        }
+      ]
+    }
+  ]
+}

@@ -32,7 +32,7 @@ const SearchInterface = ({ searchQueryFromChat }) => {
 
   // Handle search queries from chat
   React.useEffect(() => {
-    if (searchQueryFromChat) {
+    if (searchQueryFromChat && typeof searchQueryFromChat === 'string' && searchQueryFromChat.trim()) {
       setQuery(searchQueryFromChat);
       // Auto-trigger search when query comes from chat
       setTimeout(() => {
@@ -52,7 +52,12 @@ const SearchInterface = ({ searchQueryFromChat }) => {
   const handleSearch = async (searchQuery = null) => {
     const queryToUse = searchQuery || query;
 
-    if (!queryToUse.trim()) {
+    // Debug logging
+    console.log('handleSearch called with:', { searchQuery, query, queryToUse, typeOfQueryToUse: typeof queryToUse });
+
+    // Ensure queryToUse is a string and has content
+    if (!queryToUse || typeof queryToUse !== 'string' || !queryToUse.trim()) {
+      console.warn('Invalid query detected:', { queryToUse, type: typeof queryToUse });
       setError('Please enter a search query');
       return;
     }
@@ -176,7 +181,7 @@ const SearchInterface = ({ searchQueryFromChat }) => {
               <Button
                 variant="contained"
                 size="large"
-                onClick={handleSearch}
+                onClick={() => handleSearch()}
                 disabled={isSearching || !query.trim()}
                 startIcon={isSearching ? <CircularProgress size={20} /> : <SearchIcon />}
                 sx={{ minWidth: '120px' }}

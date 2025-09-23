@@ -14,11 +14,11 @@ import sys
 import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
-from adk_agents.orchestrator.agent import orchestrate_search, plan_agent_tasks
+from adk_agents.orchestrator.agent import orchestrate_search_async, orchestrate_search, plan_agent_tasks
 from adk_agents.real_estate_agent.agent import search_real_estate_opportunities
 from adk_agents.financial_agent.agent import search_financial_opportunities
 from adk_agents.government_agent.agent import search_government_opportunities
-from adk_agents.synthesis_agent.agent import synthesize_search_results
+from adk_agents.synthesis_agent.agent import synthesize_search_results_async
 
 from app.services.conversation_manager import conversation_manager
 
@@ -55,8 +55,8 @@ async def initiate_search(
         # Initialize conversation in manager
         conversation_manager.create_conversation(conversation_id, request.query)
 
-        # Start orchestration (get task distribution)
-        orchestration_result = orchestrate_search(request.query, request.sources)
+        # Start orchestration (get task distribution) - use async version
+        orchestration_result = await orchestrate_search_async(request.query, request.sources)
 
         # Update conversation with orchestration plan
         conversation_manager.update_conversation(
@@ -113,7 +113,7 @@ async def execute_agent_searches(
                 "status": "searching"
             })
 
-            re_results = search_real_estate_opportunities(agent_tasks["real_estate"])
+            re_results = await search_real_estate_opportunities(agent_tasks["real_estate"])
             agent_results["real_estate"] = re_results
 
             await conversation_manager.broadcast_update(conversation_id, {
@@ -131,7 +131,7 @@ async def execute_agent_searches(
                 "status": "searching"
             })
 
-            fin_results = search_financial_opportunities(agent_tasks["financial"])
+            fin_results = await search_financial_opportunities(agent_tasks["financial"])
             agent_results["financial"] = fin_results
 
             await conversation_manager.broadcast_update(conversation_id, {
@@ -149,7 +149,7 @@ async def execute_agent_searches(
                 "status": "searching"
             })
 
-            gov_results = search_government_opportunities(agent_tasks["government"])
+            gov_results = await search_government_opportunities(agent_tasks["government"])
             agent_results["government"] = gov_results
 
             await conversation_manager.broadcast_update(conversation_id, {
@@ -171,7 +171,7 @@ async def execute_agent_searches(
             "original_query": original_query,
             **agent_results
         }
-        final_report = synthesize_search_results(synthesis_input)
+        final_report = await synthesize_search_results_async(synthesis_input)
 
         await conversation_manager.broadcast_update(conversation_id, {
             "type": "agent_status",
