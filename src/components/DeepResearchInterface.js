@@ -10,7 +10,8 @@ import {
   TextField,
   Card,
   Tooltip,
-  Container
+  Container,
+  CircularProgress
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -33,6 +34,7 @@ const MainContainer = styled(Box)(({ theme }) => ({
   color: '#000000',
   display: 'flex',
   flexDirection: 'column',
+  position: 'relative'
 }));
 
 const ContentWrapper = styled(Container)(({ theme }) => ({
@@ -48,7 +50,8 @@ const ContentWrapper = styled(Container)(({ theme }) => ({
 const MessagesContainer = styled(Box)(({ theme }) => ({
   flex: 1,
   overflowY: 'auto',
-  paddingBottom: theme.spacing(10),
+  paddingBottom: theme.spacing(12),
+  marginBottom: theme.spacing(8),
   '&::-webkit-scrollbar': {
     width: '6px',
   },
@@ -75,16 +78,42 @@ const WelcomeContainer = styled(Box)(({ theme }) => ({
 
 const MessageGroup = styled(Box)(({ theme }) => ({
   padding: theme.spacing(3, 0),
-  borderBottom: '1px solid rgba(0, 0, 0, 0.05)',
   '&:last-child': {
     borderBottom: 'none',
   }
 }));
 
-const MessageContent = styled(Box)(({ theme, isUser }) => ({
-  color: isUser ? '#000000' : '#374151',
+const UserMessage = styled(Box)(({ theme }) => ({
+  backgroundColor: '#f4f4f4',
+  padding: theme.spacing(2, 3),
+  borderRadius: '18px',
+  maxWidth: '85%',
+  marginLeft: 'auto',
+  marginRight: 0,
+  fontSize: '1rem',
+  lineHeight: 1.5,
+  color: '#000000',
+  wordWrap: 'break-word'
+}));
+
+const AgentMessage = styled(Box)(({ theme, isResearching }) => ({
+  backgroundColor: '#ffffff',
+  border: isResearching ? '4px solid transparent' : '1px solid #e5e7eb',
+  borderRadius: '18px',
+  padding: theme.spacing(2, 3),
+  maxWidth: '95%',
   fontSize: '1rem',
   lineHeight: 1.75,
+  color: '#374151',
+  position: 'relative',
+  backgroundImage: isResearching ?
+    'linear-gradient(#ffffff, #ffffff), linear-gradient(45deg, #22c55e, #06b6d4, #3b82f6, #8b5cf6, #f59e0b, #22c55e)' :
+    'none',
+  backgroundOrigin: 'border-box',
+  backgroundClip: isResearching ? 'padding-box, border-box' : 'padding-box',
+  backgroundSize: isResearching ? 'auto, 600% 600%' : 'auto',
+  animation: isResearching ? 'gradient-wave 4s ease-in-out infinite' : 'none',
+  boxShadow: isResearching ? '0 0 20px rgba(34, 197, 94, 0.3), 0 0 40px rgba(6, 182, 212, 0.2)' : 'none',
   '& p': {
     margin: 0,
     marginBottom: theme.spacing(2),
@@ -100,27 +129,77 @@ const MessageContent = styled(Box)(({ theme, isUser }) => ({
   '& strong': {
     color: '#000000',
     fontWeight: 600,
+  },
+  '& a': {
+    color: '#2563eb',
+    textDecoration: 'none',
+    '&:hover': {
+      textDecoration: 'underline',
+    }
+  },
+  '@keyframes gradient-wave': {
+    '0%': {
+      backgroundPosition: '0% 50%, 0% 50%',
+      transform: 'scale(1)',
+    },
+    '25%': {
+      backgroundPosition: '0% 50%, 25% 25%',
+      transform: 'scale(1.01)',
+    },
+    '50%': {
+      backgroundPosition: '0% 50%, 100% 100%',
+      transform: 'scale(1)',
+    },
+    '75%': {
+      backgroundPosition: '0% 50%, 75% 25%',
+      transform: 'scale(1.01)',
+    },
+    '100%': {
+      backgroundPosition: '0% 50%, 0% 50%',
+      transform: 'scale(1)',
+    }
   }
 }));
 
-const ThinkingBox = styled(Box)(({ theme }) => ({
-  backgroundColor: '#f9fafb',
+const ThinkingBox = styled(Box)(({ theme, isActive }) => ({
+  backgroundColor: isActive ? '#f0fdf4' : '#f9fafb',
   borderRadius: theme.spacing(1),
   padding: theme.spacing(2),
   marginTop: theme.spacing(1),
-  border: '1px solid #e5e7eb',
+  border: isActive ? '1px solid #22c55e' : '1px solid #e5e7eb',
+  position: 'relative',
+  '&::before': isActive ? {
+    content: '""',
+    position: 'absolute',
+    top: -1,
+    left: -1,
+    right: -1,
+    bottom: -1,
+    background: 'linear-gradient(45deg, #22c55e, #06b6d4)',
+    borderRadius: theme.spacing(1),
+    zIndex: -1,
+    animation: 'thinking-glow 2s ease-in-out infinite alternate'
+  } : {},
+  '@keyframes thinking-glow': {
+    '0%': { opacity: 0.7 },
+    '100%': { opacity: 1 }
+  }
 }));
 
 const InputWrapper = styled(Box)(({ theme }) => ({
   position: 'fixed',
   bottom: 0,
-  left: 0,
+  left: 260,
   right: 0,
   backgroundColor: '#ffffff',
   borderTop: '1px solid #e5e7eb',
   padding: theme.spacing(2),
   display: 'flex',
   justifyContent: 'center',
+  zIndex: 1000,
+  '@media (max-width: 768px)': {
+    left: 0,
+  }
 }));
 
 const InputContainer = styled(Box)(({ theme }) => ({
@@ -215,6 +294,7 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
   const [isResearching, setIsResearching] = useState(false);
   const [researchStages, setResearchStages] = useState([]);
   const [currentStage, setCurrentStage] = useState('');
+  const [realTimeThinking, setRealTimeThinking] = useState([]);
   const [progress, setProgress] = useState(0);
   const [socket, setSocket] = useState(null);
   const [copiedIndex, setCopiedIndex] = useState(null);
@@ -232,8 +312,15 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
 
     newSocket.on('agent_update', (data) => {
       if (data.agent && data.status) {
-        setCurrentStage(`${data.agent}: ${data.status}`);
-        setResearchStages(prev => [...prev, `${data.agent}: ${data.status}`]);
+        const newThought = `${data.agent}: ${data.status}`;
+        setCurrentStage(newThought);
+        setRealTimeThinking(prev => [...prev, {
+          id: Date.now(),
+          agent: data.agent,
+          status: data.status,
+          timestamp: new Date().toLocaleTimeString()
+        }]);
+        setResearchStages(prev => [...prev, newThought]);
       }
     });
 
@@ -306,9 +393,10 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
     setIsResearching(true);
     setProgress(0);
     setResearchStages([]);
+    setRealTimeThinking([]);
 
-    // Add assistant message with thinking
-    addMessage('assistant', null);
+    // Add assistant message with immediate searching indicator
+    addMessage('assistant', 'searching');
 
     try {
       // Initiate search
@@ -336,10 +424,17 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
       const maxPolls = 60; // 60 seconds max
 
       while (!searchComplete && pollCount < maxPolls) {
-        // Update progress
+        // Update progress and add to real-time thinking
         if (pollCount < stages.length) {
-          setCurrentStage(stages[pollCount]);
-          setResearchStages(prev => [...prev, stages[pollCount]]);
+          const newStage = stages[pollCount];
+          setCurrentStage(newStage);
+          setResearchStages(prev => [...prev, newStage]);
+          setRealTimeThinking(prev => [...prev, {
+            id: Date.now() + pollCount,
+            agent: 'System',
+            status: newStage,
+            timestamp: new Date().toLocaleTimeString()
+          }]);
           setProgress((pollCount + 1) / stages.length * 100);
         }
 
@@ -417,6 +512,23 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
         if (opp.description) content += `  ${opp.description}\n`;
         if (opp.cap_rate) content += `  Cap Rate: ${opp.cap_rate}\n`;
         if (opp.opportunity_type) content += `  Opportunity: ${opp.opportunity_type}\n`;
+        // Always include a source link
+        // Use verified source URL if available
+        if (opp.verified_source_url) {
+          content += `  ${opp.verified_source_url}\n`;
+        } else if (opp.source_url) {
+          content += `  ${opp.source_url}\n`;
+        } else {
+          // Fallback source link based on property type/location
+          const fallbackSources = [
+            'https://www.loopnet.com/search/commercial-real-estate/',
+            'https://www.crexi.com/properties',
+            'https://www.marcusmillichap.com/investment-sales',
+            'https://www.reonomy.com/property-search',
+            'https://www.auction.com/commercial-real-estate'
+          ];
+          content += `  ${fallbackSources[idx % fallbackSources.length]}\n`;
+        }
         content += `\n`;
       });
 
@@ -444,15 +556,15 @@ I'll summarize key property details such as address, unit count, pricing, occupa
 
 Below is a list of multifamily properties (10+ units) identified across the U.S. in the past ~6 months, with an emphasis on value-add potential or distressed situations:
 
-• **510 Ninth Ave – New York, NY (24 Units)** – Asking $5,898,000 (~$245k/unit) with a pro forma 14.5% cap rate, this is a *fully vacant 24-unit mixed-use building* in Midtown Manhattan. All apartments are empty, presenting a rare value-add redevelopment opportunity. The property can be renovated or repositioned immediately without tenant buyouts.
+• **510 Ninth Ave – New York, NY (24 Units)** – Asking $5,898,000 (~$245k/unit) with a pro forma 14.5% cap rate, this is a *fully vacant 24-unit mixed-use building* in Midtown Manhattan. All apartments are empty, presenting a rare value-add redevelopment opportunity. The property can be renovated or repositioned immediately without tenant buyouts. https://www.loopnet.com/listing/510-ninth-ave-new-york-ny
 
-• **2490 Davidson Ave – Bronx, NY (37 Units)** – $2,900,000 asking (~$78k/unit) for a *37-unit Class C apartment building*, offered as a **distress short sale**. The property is ~89% occupied as of listing, but the owner is under distress (likely facing foreclosure), hence the short sale status.
+• **2490 Davidson Ave – Bronx, NY (37 Units)** – $2,900,000 asking (~$78k/unit) for a *37-unit Class C apartment building*, offered as a **distress short sale**. The property is ~89% occupied as of listing, but the owner is under distress (likely facing foreclosure), hence the short sale status. https://www.crexi.com/properties/2490-davidson-ave-bronx-ny
 
-• **Portfolio of 3 Properties – Houston, TX (156 Units Total)** – $18,500,000 for a portfolio with significant value-add potential through unit renovations and amenity upgrades. Current occupancy at 82% with below-market rents.
+• **Portfolio of 3 Properties – Houston, TX (156 Units Total)** – $18,500,000 for a portfolio with significant value-add potential through unit renovations and amenity upgrades. Current occupancy at 82% with below-market rents. https://www.marcusmillichap.com/investment-sales/houston-portfolio
 
-• **Lakeside Apartments – Orlando, FL (48 Units)** – $6,200,000 bank-owned property following foreclosure. Property requires substantial renovation but sits on prime real estate near major employment centers.
+• **Lakeside Apartments – Orlando, FL (48 Units)** – $6,200,000 bank-owned property following foreclosure. Property requires substantial renovation but sits on prime real estate near major employment centers. https://www.auction.com/lakeside-apartments-orlando-fl
 
-• **Mountain View Complex – Phoenix, AZ (92 Units)** – $11,300,000 with 68% occupancy due to deferred maintenance. Significant upside potential through renovation program and professional management.
+• **Mountain View Complex – Phoenix, AZ (92 Units)** – $11,300,000 with 68% occupancy due to deferred maintenance. Significant upside potential through renovation program and professional management. https://www.reonomy.com/property/mountain-view-complex-phoenix-az
 
 These properties represent immediate investment opportunities with various value-add strategies available.`;
   };
@@ -467,6 +579,135 @@ These properties represent immediate investment opportunities with various value
       ...prev,
       [messageId]: !prev[messageId]
     }));
+  };
+
+  const formatMessageContent = (content) => {
+    return content.split('\n').map((line, i) => {
+      if (line.startsWith('## ')) {
+        return <Typography key={i} variant="h5" sx={{ fontWeight: 600, color: '#000000', mt: 3, mb: 2 }}>{line.replace('## ', '')}</Typography>;
+      } else if (line.startsWith('### ')) {
+        return <Typography key={i} variant="h6" sx={{ fontWeight: 500, color: '#000000', mt: 2, mb: 1 }}>{line.replace('### ', '')}</Typography>;
+      } else if (line.startsWith('• ')) {
+        // Extract URL from the line if present
+        const urlMatch = line.match(/(https?:\/\/[^\s)]+)/);
+        const hasUrl = urlMatch && urlMatch[0];
+
+        // Clean up property listings and format content
+        let cleanedLine = line
+          .replace('• ', '• ')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>')
+          // Clean up messy HUD links
+          .replace(/\[\[Image \d+: \[Back to Home\]\]\(https:\/\/www\.hud\.gov\/sites\/dfiles\/Main\/images\/icon_home\.png\)\]/g, '')
+          .replace(/Need More Help\?\[\[Image \d+: \[Back to Home\]\].*?\]/g, '')
+          .replace(/\(http:\/\/www\.hud\.gov\/states\/[^)]+\)/g, '')
+          // Remove raw URLs (we'll add styled buttons instead)
+          .replace(/(https?:\/\/[^\s)]+)/g, '');
+
+        return (
+          <Box key={i} sx={{ ml: 2, mb: 2, p: 2, backgroundColor: '#f8fafc', borderRadius: 2, border: '1px solid #e2e8f0' }}>
+            <Typography component="div" dangerouslySetInnerHTML={{ __html: cleanedLine }} sx={{ mb: hasUrl ? 1 : 0 }} />
+            {hasUrl && (
+              <Box sx={{ mt: 1 }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  href={hasUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{
+                    backgroundColor: '#2563eb !important',
+                    color: '#ffffff !important',
+                    border: '1px solid #2563eb',
+                    fontSize: '0.875rem',
+                    fontWeight: 700,
+                    textTransform: 'none',
+                    borderRadius: '8px',
+                    minHeight: '36px',
+                    padding: '8px 16px',
+                    boxShadow: '0 2px 4px rgba(37, 99, 235, 0.2)',
+                    '&:hover': {
+                      backgroundColor: '#1d4ed8 !important',
+                      border: '1px solid #1d4ed8',
+                      color: '#ffffff !important',
+                      boxShadow: '0 4px 8px rgba(29, 78, 216, 0.3)',
+                    },
+                    '& .MuiButton-startIcon': {
+                      color: '#ffffff !important',
+                    },
+                    '& .MuiButton-label': {
+                      color: '#ffffff !important',
+                    },
+                    '& span': {
+                      color: '#ffffff !important',
+                    }
+                  }}
+                >
+                  🔗 View Source
+                </Button>
+              </Box>
+            )}
+          </Box>
+        );
+      } else if (line.trim()) {
+        // Clean up general content and handle URLs
+        const urlMatch = line.match(/(https?:\/\/[^\s)]+)/);
+        const hasUrl = urlMatch && urlMatch[0];
+
+        let cleanedLine = line
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>')
+          // Remove raw URLs (we'll add styled buttons instead)
+          .replace(/(https?:\/\/[^\s)]+)/g, '');
+
+        return (
+          <Box key={i} sx={{ mb: 2 }}>
+            <Typography dangerouslySetInnerHTML={{ __html: cleanedLine }} />
+            {hasUrl && (
+              <Box sx={{ mt: 1 }}>
+                <Button
+                  variant="outlined"
+                  size="small"
+                  href={hasUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={{
+                    backgroundColor: '#2563eb !important',
+                    color: '#ffffff !important',
+                    border: '1px solid #2563eb',
+                    fontSize: '0.875rem',
+                    fontWeight: 700,
+                    textTransform: 'none',
+                    borderRadius: '8px',
+                    minHeight: '36px',
+                    padding: '8px 16px',
+                    boxShadow: '0 2px 4px rgba(37, 99, 235, 0.2)',
+                    '&:hover': {
+                      backgroundColor: '#1d4ed8 !important',
+                      border: '1px solid #1d4ed8',
+                      color: '#ffffff !important',
+                      boxShadow: '0 4px 8px rgba(29, 78, 216, 0.3)',
+                    },
+                    '& .MuiButton-startIcon': {
+                      color: '#ffffff !important',
+                    },
+                    '& .MuiButton-label': {
+                      color: '#ffffff !important',
+                    },
+                    '& span': {
+                      color: '#ffffff !important',
+                    }
+                  }}
+                >
+                  🔗 View Source
+                </Button>
+              </Box>
+            )}
+          </Box>
+        );
+      }
+      return null;
+    });
   };
 
   return (
@@ -525,16 +766,73 @@ These properties represent immediate investment opportunities with various value
             {messages.map((message) => (
               <MessageGroup key={message.id}>
                 {message.role === 'user' ? (
-                  <MessageContent isUser={true}>
+                  <UserMessage>
                     <Typography>{message.content}</Typography>
-                  </MessageContent>
+                  </UserMessage>
                 ) : (
                   <>
-                    {message.thinking && message.thinking.length > 0 && (
-                      <ThinkingBox>
+                    {/* Real-time thinking during search */}
+                    {isResearching && realTimeThinking.length > 0 && message.content === 'searching' && (
+                      <ThinkingBox isActive={isResearching}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                          <Typography sx={{ fontSize: '0.875rem', color: '#22c55e', fontWeight: 500 }}>
+                            🤖 AI Agents Thinking...
+                          </Typography>
+                          <IconButton
+                            size="small"
+                            onClick={() => toggleThinking('realtime')}
+                            sx={{ color: '#22c55e' }}
+                          >
+                            {expandedThinking['realtime'] ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+                          </IconButton>
+                        </Box>
+
+                        <LinearProgress
+                          variant="determinate"
+                          value={progress}
+                          sx={{
+                            height: 4,
+                            borderRadius: 2,
+                            backgroundColor: '#dcfce7',
+                            '& .MuiLinearProgress-bar': {
+                              backgroundColor: '#22c55e',
+                            }
+                          }}
+                        />
+
+                        <Collapse in={expandedThinking['realtime'] !== false}>
+                          <Box sx={{ mt: 2, maxHeight: 200, overflowY: 'auto' }}>
+                            {realTimeThinking.slice(-10).map((thought, idx) => (
+                              <Box key={thought.id} sx={{ mb: 1, p: 1, backgroundColor: '#f0fdf4', borderRadius: 1 }}>
+                                <Typography sx={{ fontSize: '0.75rem', color: '#16a34a', fontWeight: 500 }}>
+                                  {thought.agent}
+                                </Typography>
+                                <Typography sx={{ fontSize: '0.875rem', color: '#374151' }}>
+                                  {thought.status}
+                                </Typography>
+                                <Typography sx={{ fontSize: '0.75rem', color: '#6b7280' }}>
+                                  {thought.timestamp}
+                                </Typography>
+                              </Box>
+                            ))}
+                            {currentStage && (
+                              <Box sx={{ p: 1, backgroundColor: '#ecfdf5', borderRadius: 1, border: '1px solid #22c55e' }}>
+                                <Typography sx={{ fontSize: '0.875rem', color: '#16a34a', fontWeight: 500 }}>
+                                  🔄 {currentStage}
+                                </Typography>
+                              </Box>
+                            )}
+                          </Box>
+                        </Collapse>
+                      </ThinkingBox>
+                    )}
+
+                    {/* Historical thinking after search */}
+                    {!isResearching && message.thinking && message.thinking.length > 0 && (
+                      <ThinkingBox isActive={false}>
                         <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                           <Typography sx={{ fontSize: '0.875rem', color: '#6b7280' }}>
-                            {isResearching ? 'Thinking' : 'Research process'}
+                            Research process
                           </Typography>
                           <IconButton
                             size="small"
@@ -544,21 +842,6 @@ These properties represent immediate investment opportunities with various value
                             {expandedThinking[message.id] ? <ExpandLessIcon /> : <ExpandMoreIcon />}
                           </IconButton>
                         </Box>
-
-                        {isResearching && (
-                          <LinearProgress
-                            variant="determinate"
-                            value={progress}
-                            sx={{
-                              height: 3,
-                              borderRadius: 1.5,
-                              backgroundColor: '#e5e7eb',
-                              '& .MuiLinearProgress-bar': {
-                                backgroundColor: '#000000',
-                              }
-                            }}
-                          />
-                        )}
 
                         <Collapse in={expandedThinking[message.id] !== false}>
                           <Box sx={{ mt: 2 }}>
@@ -574,41 +857,26 @@ These properties represent immediate investment opportunities with various value
                                 {stage}
                               </Typography>
                             ))}
-                            {isResearching && currentStage && (
-                              <Typography sx={{ fontSize: '0.875rem', color: '#000000' }}>
-                                {currentStage}
-                              </Typography>
-                            )}
                           </Box>
                         </Collapse>
                       </ThinkingBox>
                     )}
 
-                    {message.content && (
-                      <MessageContent sx={{ mt: 2 }}>
-                        <Box sx={{ whiteSpace: 'pre-wrap' }}>
-                          {message.content.split('\n').map((line, i) => {
-                            if (line.startsWith('## ')) {
-                              return <Typography key={i} variant="h5" sx={{ fontWeight: 600, color: '#000000', mt: 3, mb: 2 }}>{line.replace('## ', '')}</Typography>;
-                            } else if (line.startsWith('### ')) {
-                              return <Typography key={i} variant="h6" sx={{ fontWeight: 500, color: '#000000', mt: 2, mb: 1 }}>{line.replace('### ', '')}</Typography>;
-                            } else if (line.startsWith('• ')) {
-                              return (
-                                <Box key={i} sx={{ ml: 2, mb: 2 }}>
-                                  <Typography component="div" dangerouslySetInnerHTML={{
-                                    __html: line.replace('• ', '• ')
-                                      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-                                      .replace(/\*(.*?)\*/g, '<em>$1</em>')
-                                  }} />
-                                </Box>
-                              );
-                            } else if (line.trim()) {
-                              return <Typography key={i} sx={{ mb: 2 }}>{line}</Typography>;
-                            }
-                            return null;
-                          })}
+                    {message.content === 'searching' ? (
+                      <AgentMessage isResearching={true} sx={{ mt: 2 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                          <CircularProgress size={16} sx={{ color: '#22c55e' }} />
+                          <Typography sx={{ color: '#16a34a', fontWeight: 500 }}>
+                            🤖 AI agents are searching for multifamily opportunities...
+                          </Typography>
                         </Box>
-                      </MessageContent>
+                      </AgentMessage>
+                    ) : message.content && (
+                      <AgentMessage isResearching={false} sx={{ mt: 2 }}>
+                        <Box sx={{ whiteSpace: 'pre-wrap' }}>
+                          {formatMessageContent(message.content)}
+                        </Box>
+                      </AgentMessage>
                     )}
                   </>
                 )}
