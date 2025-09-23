@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { apiConfig } from '../config/api';
 import {
   Box,
   Paper,
@@ -87,7 +88,7 @@ const AgentStatus = ({ conversationId }) => {
     setAgentStatuses(initialStatuses);
 
     // Set up WebSocket connection for real-time updates
-    const newSocket = io(`ws://localhost:8000/ws/conversation/${conversationId}`, {
+    const newSocket = io(`${apiConfig.socketURL}/ws/conversation/${conversationId}`, {
       transports: ['websocket']
     });
 
@@ -124,7 +125,7 @@ const AgentStatus = ({ conversationId }) => {
     // Poll for status updates as fallback
     const pollStatus = async () => {
       try {
-        const response = await fetch(`http://localhost:8000/api/search/${conversationId}/status`);
+        const response = await fetch(`${apiConfig.baseURL}/api/search/${conversationId}/status`);
         if (response.ok) {
           const data = await response.json();
 

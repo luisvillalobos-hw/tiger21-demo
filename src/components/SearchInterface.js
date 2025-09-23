@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiConfig } from '../config/api';
 import {
   Box,
   Paper,
@@ -69,7 +70,7 @@ const SearchInterface = ({ searchQueryFromChat }) => {
 
     try {
       // Start the search
-      const response = await fetch('http://localhost:8000/api/search/', {
+      const response = await fetch(`${apiConfig.baseURL}/api/search/`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -96,7 +97,7 @@ const SearchInterface = ({ searchQueryFromChat }) => {
       const pollResults = async () => {
         try {
           const statusResponse = await fetch(
-            `http://localhost:8000/api/search/${data.conversation_id}/status`
+            `${apiConfig.baseURL}/api/search/${data.conversation_id}/status`
           );
 
           if (statusResponse.ok) {
@@ -105,7 +106,7 @@ const SearchInterface = ({ searchQueryFromChat }) => {
             if (statusData.status === 'completed') {
               // Get final results
               const resultsResponse = await fetch(
-                `http://localhost:8000/api/search/${data.conversation_id}/results`
+                `${apiConfig.baseURL}/api/search/${data.conversation_id}/results`
               );
 
               if (resultsResponse.ok) {

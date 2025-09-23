@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiConfig } from '../config/api';
 import {
   Box,
   Paper,
@@ -72,7 +73,7 @@ const SearchResults = ({ results, conversationId, query }) => {
   const handleGenerateReport = async () => {
     setGeneratingReport(true);
     try {
-      const response = await fetch('http://localhost:8000/api/reports/generate', {
+      const response = await fetch(`${apiConfig.baseURL}/api/reports/generate`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

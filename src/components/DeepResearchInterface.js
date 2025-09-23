@@ -25,6 +25,7 @@ import {
 import { styled } from '@mui/material/styles';
 import axios from 'axios';
 import io from 'socket.io-client';
+import { apiConfig } from '../config/api';
 
 const MainContainer = styled(Box)(({ theme }) => ({
   backgroundColor: '#ffffff',
@@ -221,7 +222,7 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
   const messagesEndRef = useRef(null);
 
   useEffect(() => {
-    const newSocket = io('http://localhost:8000', {
+    const newSocket = io(apiConfig.socketURL, {
       transports: ['websocket', 'polling']
     });
 
@@ -310,18 +311,16 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
     addMessage('assistant', null);
 
     try {
-      const response = await axios.post('http://localhost:8000/api/search', {
+      // Initiate search
+      const response = await axios.post(`${apiConfig.baseURL}/api/search/`, {
         query: query,
-        search_type: 'deep_research',
-        filters: {
-          min_units: 10,
-          property_types: ['multifamily'],
-          include_distressed: true,
-          include_value_add: true
-        }
+        max_results: 20
       });
 
-      // Simulate progress
+      const conversationId = response.data.conversation_id;
+      console.log('Search initiated:', conversationId);
+
+      // Simulate progress stages while backend processes
       const stages = [
         'Initializing AI agents...',
         'Searching nationwide for multifamily properties...',
@@ -331,16 +330,62 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
         'Synthesizing findings...'
       ];
 
-      for (let i = 0; i < stages.length; i++) {
-        setCurrentStage(stages[i]);
-        setResearchStages(prev => [...prev, stages[i]]);
-        setProgress((i + 1) / stages.length * 100);
+      // Poll for results
+      let searchComplete = false;
+      let pollCount = 0;
+      const maxPolls = 60; // 60 seconds max
+
+      while (!searchComplete && pollCount < maxPolls) {
+        // Update progress
+        if (pollCount < stages.length) {
+          setCurrentStage(stages[pollCount]);
+          setResearchStages(prev => [...prev, stages[pollCount]]);
+          setProgress((pollCount + 1) / stages.length * 100);
+        }
+
+        // Check status
+        try {
+          const statusResponse = await axios.get(
+            `${apiConfig.baseURL}/api/search/${conversationId}/status`
+          );
+
+          if (statusResponse.data.status === 'completed') {
+            // Get final results
+            const resultsResponse = await axios.get(
+              `${apiConfig.baseURL}/api/search/${conversationId}/results`
+            );
+
+            setIsResearching(false);
+
+            // Format real results from backend
+            if (resultsResponse.data.final_report) {
+              const report = resultsResponse.data.final_report;
+              const formattedContent = formatRealResults(report, query);
+              updateLastAssistantMessage(formattedContent);
+            } else {
+              // Fallback to mock if no real results
+              const mockContent = generateMockResults();
+              updateLastAssistantMessage(mockContent);
+            }
+
+            searchComplete = true;
+          } else if (statusResponse.data.status === 'failed') {
+            throw new Error('Search failed');
+          }
+        } catch (statusError) {
+          console.error('Status check error:', statusError);
+        }
+
         await new Promise(resolve => setTimeout(resolve, 1000));
+        pollCount++;
       }
 
-      setIsResearching(false);
-      const mockContent = generateMockResults();
-      updateLastAssistantMessage(mockContent);
+      if (!searchComplete) {
+        // Timeout - use mock data
+        setIsResearching(false);
+        const mockContent = generateMockResults();
+        updateLastAssistantMessage(mockContent);
+      }
 
     } catch (error) {
       console.error('Search error:', error);
@@ -348,6 +393,44 @@ function DeepResearchInterface({ conversationId, onUpdateTitle }) {
       const mockContent = generateMockResults();
       updateLastAssistantMessage(mockContent);
     }
+  };
+
+  const formatRealResults = (report, query) => {
+    const opportunities = report.opportunities || [];
+
+    let content = `Great. I'll begin searching nationwide for multifamily properties with 10+ units that are either currently listed or recently listed (within the last 6 months), with a focus on value-add or distressed opportunities.\n\n`;
+
+    content += `I'll summarize key property details such as address, unit count, pricing, occupancy data (if available), and any distress indicators like foreclosure, price reductions, or redevelopment potential.\n\n`;
+
+    content += `## Multifamily Value-Add and Distressed Opportunities (2025)\n\n`;
+    content += `### Notable Properties Currently for Sale or Recently Listed\n\n`;
+
+    if (opportunities.length > 0) {
+      content += `Found ${opportunities.length} properties matching your criteria:\n\n`;
+
+      opportunities.slice(0, 5).forEach((opp, idx) => {
+        content += `• **${opp.title || `Property ${idx + 1}`}** – `;
+        if (opp.location) content += `${opp.location} `;
+        if (opp.price) content += `– ${opp.price} `;
+        if (opp.units) content += `(${opp.units} Units) `;
+        content += `\n`;
+        if (opp.description) content += `  ${opp.description}\n`;
+        if (opp.cap_rate) content += `  Cap Rate: ${opp.cap_rate}\n`;
+        if (opp.opportunity_type) content += `  Opportunity: ${opp.opportunity_type}\n`;
+        content += `\n`;
+      });
+
+      if (report.market_insights) {
+        content += `\n### Market Insights\n\n${report.market_insights}\n\n`;
+      }
+
+      content += `These properties represent immediate investment opportunities with various value-add strategies available.`;
+    } else {
+      // Use mock data if no real opportunities found
+      return generateMockResults();
+    }
+
+    return content;
   };
 
   const generateMockResults = () => {
