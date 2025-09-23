@@ -22,13 +22,24 @@ import {
 import AgentStatus from './AgentStatus';
 import SearchResults from './SearchResults';
 
-const SearchInterface = () => {
+const SearchInterface = ({ searchQueryFromChat }) => {
   const [query, setQuery] = useState('');
   const [isSearching, setIsSearching] = useState(false);
   const [searchResults, setSearchResults] = useState(null);
   const [conversationId, setConversationId] = useState(null);
   const [error, setError] = useState(null);
   const [includeCharts, setIncludeCharts] = useState(true);
+
+  // Handle search queries from chat
+  React.useEffect(() => {
+    if (searchQueryFromChat) {
+      setQuery(searchQueryFromChat);
+      // Auto-trigger search when query comes from chat
+      setTimeout(() => {
+        handleSearch(searchQueryFromChat);
+      }, 100);
+    }
+  }, [searchQueryFromChat]);
 
   const exampleQueries = [
     'Multifamily properties in Los Angeles',
@@ -38,8 +49,10 @@ const SearchInterface = () => {
     'Commercial property acquisitions Miami'
   ];
 
-  const handleSearch = async () => {
-    if (!query.trim()) {
+  const handleSearch = async (searchQuery = null) => {
+    const queryToUse = searchQuery || query;
+
+    if (!queryToUse.trim()) {
       setError('Please enter a search query');
       return;
     }
@@ -57,7 +70,7 @@ const SearchInterface = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          query: query,
+          query: queryToUse,
           include_charts: includeCharts,
           agent_config: {
             real_estate: { enabled: true },

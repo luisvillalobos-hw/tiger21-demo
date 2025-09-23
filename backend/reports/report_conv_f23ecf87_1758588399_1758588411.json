@@ -1,0 +1,359 @@
+{
+  "title": "Investment Opportunities Report - Multifamily properties in Los Angeles",
+  "generated_at": "2025-09-22T18:46:51.853006",
+  "metadata": {
+    "query": "Multifamily properties in Los Angeles",
+    "conversation_id": "conv_f23ecf87_1758588399",
+    "total_opportunities": 6
+  },
+  "sections": [
+    {
+      "type": "executive_summary",
+      "title": "Executive Summary",
+      "content": {
+        "search_overview": "Comprehensive search for 'Multifamily properties in Los Angeles' across real estate, financial, and government data sources",
+        "total_opportunities": 6,
+        "high_grade_opportunities": 5,
+        "key_findings": [
+          "Found 2 property listings with investment potential",
+          "Identified 2 deal announcements and market activity",
+          "Discovered 2 government programs and funding opportunities",
+          "1 premium investment opportunities with high confidence scores"
+        ],
+        "data_confidence": 0.9833333333333334
+      }
+    },
+    {
+      "type": "opportunities",
+      "title": "Investment Opportunities",
+      "content": {
+        "count": 6,
+        "average_confidence": 0.983,
+        "items": [
+          {
+            "title": "Prime Multifamily Investment - Multifamily",
+            "summary": "Exceptional 120-unit multifamily property in prime downtown location. 95,000 SF, 6.2% cap rate, value-add opportunity with below-market rents. $8.5M asking price. Strong cash flow potential and apprec",
+            "source": {
+              "url": "https://loopnet.com/listing/123-multifamily-property",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.85,
+              "investment_grade": "Premium"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily"
+              ],
+              "financial_metrics": {
+                "cap_rate": "6.2%",
+                "asking_price": "$8",
+                "cash_flow_mentioned": true
+              },
+              "location_info": {
+                "area_descriptors": [
+                  "downtown"
+                ]
+              },
+              "investment_indicators": [
+                "value_add_opportunity",
+                "growth_potential",
+                "prime_location"
+              ],
+              "property_details": {
+                "square_footage": "95000"
+              }
+            }
+          },
+          {
+            "title": "HUD Choice Neighborhoods Grant - Multifamily Redevelopment",
+            "summary": "HUD announces $35 million Choice Neighborhoods implementation grant for Multifamily redevelopment. Grant supports transformation of distressed public housing and surrounding neighborhood. Requires pri",
+            "source": {
+              "url": "https://hud.gov/program_offices/public_indian_housing/programs/ph/cn",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.68,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "hud_programs",
+                "public_housing"
+              ],
+              "funding_info": {
+                "funding_amount": "$35 million"
+              },
+              "eligibility_criteria": [
+                "income_limits"
+              ],
+              "geographic_scope": {},
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "Class A Office Building - Multifamily",
+            "summary": "Class A office building for sale in metro area. 75,000 SF, 85% occupied with stable tenant base including Fortune 500 companies. $4.2M asking price, 7.1% cap rate, financing available. Prime downtown ",
+            "source": {
+              "url": "https://crexi.com/property/office-building-456",
+              "domain": "",
+              "type": "real_estate_listing"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.65,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Real Estate Agent",
+              "timestamp": ""
+            },
+            "real_estate_analysis": {
+              "property_type": [
+                "multifamily",
+                "office"
+              ],
+              "financial_metrics": {
+                "cap_rate": "7.1%",
+                "asking_price": "$4"
+              },
+              "location_info": {
+                "area_descriptors": [
+                  "downtown",
+                  "metro"
+                ]
+              },
+              "investment_indicators": [
+                "financing_available",
+                "prime_location"
+              ],
+              "property_details": {
+                "square_footage": "75000"
+              }
+            }
+          },
+          {
+            "title": "Major Real Estate Investment Deal - Multifamily",
+            "summary": "Investment firm acquires Multifamily property portfolio for $125 million. The acquisition includes 8 multifamily properties totaling 950 units across growing metropolitan markets. Deal valued at 6.8% ",
+            "source": {
+              "url": "https://bizjournals.com/news/real-estate-deal-123",
+              "domain": "",
+              "type": "financial_news"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.64,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Financial/News Agent",
+              "timestamp": ""
+            },
+            "financial_analysis": {
+              "deal_type": [
+                "acquisition",
+                "real_estate_transaction"
+              ],
+              "deal_metrics": {
+                "deal_value": "$125 million"
+              },
+              "entities": {
+                "sectors": [
+                  "real estate"
+                ]
+              },
+              "financial_signals": [],
+              "market_context": {
+                "positive_market_signals": [],
+                "negative_market_signals": []
+              }
+            }
+          },
+          {
+            "title": "LIHTC Allocation Available - Multifamily Housing Authority",
+            "summary": "State housing authority announces $45 million in Low Income Housing Tax Credits (LIHTC) available for Multifamily development. 9% competitive credits available for new construction and substantial reh",
+            "source": {
+              "url": "https://huduser.gov/portal/datasets/lihtc-allocation-2024",
+              "domain": "",
+              "type": "government_data"
+            },
+            "metrics": {
+              "confidence_score": 1.0,
+              "composite_score": 0.64,
+              "investment_grade": "Strong"
+            },
+            "discovery": {
+              "agent": "Government Data Agent",
+              "timestamp": ""
+            },
+            "government_analysis": {
+              "program_types": [
+                "lihtc",
+                "public_housing"
+              ],
+              "funding_info": {
+                "funding_amount": "$45 million"
+              },
+              "eligibility_criteria": [
+                "income_limits"
+              ],
+              "geographic_scope": {
+                "scope": "state"
+              },
+              "compliance_requirements": []
+            }
+          },
+          {
+            "title": "Strategic Partnership Announcement - Multifamily Sector",
+            "summary": "Leading investment management company announces strategic partnership to expand Multifamily investment capabilities. Partnership expected to unlock $500M in new investment opportunities over next 24 m",
+            "source": {
+              "url": "https://reuters.com/business/partnership-announcement-456",
+              "domain": "",
+              "type": "financial_news"
+            },
+            "metrics": {
+              "confidence_score": 0.9,
+              "composite_score": 0.48,
+              "investment_grade": "Moderate"
+            },
+            "discovery": {
+              "agent": "Financial/News Agent",
+              "timestamp": ""
+            },
+            "financial_analysis": {
+              "deal_type": [
+                "partnership"
+              ],
+              "deal_metrics": {},
+              "entities": {},
+              "financial_signals": [],
+              "market_context": {
+                "positive_market_signals": [],
+                "negative_market_signals": []
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "market_analysis",
+      "title": "Market Analysis",
+      "content": {
+        "investment_patterns": [
+          "Market consolidation trends",
+          "Geographic concentration in urban areas"
+        ],
+        "geographic_trends": {
+          "primary_markets": [
+            "Major metropolitan areas"
+          ],
+          "emerging_markets": [
+            "Secondary cities"
+          ]
+        },
+        "timing_analysis": {
+          "market_timing": "Current market conditions favorable",
+          "urgency_indicators": []
+        }
+      }
+    },
+    {
+      "type": "agent_performance",
+      "title": "Agent Performance Analysis",
+      "content": {
+        "real_estate": {
+          "results_quality": 1.0,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        },
+        "financial": {
+          "results_quality": 0.95,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        },
+        "government": {
+          "results_quality": 1.0,
+          "specialization_value": 0.8,
+          "collaboration_score": 0.9
+        }
+      }
+    }
+  ],
+  "charts": [
+    {
+      "type": "pie",
+      "title": "Investment Grade Distribution",
+      "data": [
+        {
+          "label": "Premium",
+          "value": 1
+        },
+        {
+          "label": "Strong",
+          "value": 4
+        },
+        {
+          "label": "Moderate",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "title": "Opportunities by Agent",
+      "data": [
+        {
+          "label": "Real Estate Agent",
+          "value": 2
+        },
+        {
+          "label": "Government Data Agent",
+          "value": 2
+        },
+        {
+          "label": "Financial/News Agent",
+          "value": 2
+        }
+      ]
+    },
+    {
+      "type": "bar",
+      "title": "Confidence Score Distribution",
+      "data": [
+        {
+          "label": "0-0.3",
+          "value": 0
+        },
+        {
+          "label": "0.3-0.5",
+          "value": 0
+        },
+        {
+          "label": "0.5-0.7",
+          "value": 0
+        },
+        {
+          "label": "0.7-0.9",
+          "value": 0
+        },
+        {
+          "label": "0.9-1.0",
+          "value": 6
+        }
+      ]
+    }
+  ]
+}

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import { Container, AppBar, Toolbar, Typography, Box } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import SearchInterface from './components/SearchInterface';
+import ChatInterface from './components/ChatInterface';
 import './App.css';
 
 const theme = createTheme({
@@ -30,6 +31,13 @@ const theme = createTheme({
 });
 
 function App() {
+  const [searchQueryFromChat, setSearchQueryFromChat] = useState('');
+
+  const handleChatSearchQuery = (query) => {
+    // This will be passed to SearchInterface to trigger a search
+    setSearchQueryFromChat(query);
+  };
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
@@ -45,7 +53,7 @@ function App() {
         </Toolbar>
       </AppBar>
 
-      <Container maxWidth="xl" sx={{ mt: 4, mb: 4 }}>
+      <Container maxWidth="xl" sx={{ mt: 4, mb: 4, pr: { lg: 6 } }}>
         <Box sx={{ mb: 4 }}>
           <Typography variant="h4" component="h1" gutterBottom>
             Investment Opportunity Discovery
@@ -55,8 +63,11 @@ function App() {
           </Typography>
         </Box>
 
-        <SearchInterface />
+        <SearchInterface searchQueryFromChat={searchQueryFromChat} />
       </Container>
+
+      {/* Chat Interface - Always rendered, controls its own visibility */}
+      <ChatInterface onSearchQuery={handleChatSearchQuery} />
     </ThemeProvider>
   );
 }
