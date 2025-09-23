@@ -13,6 +13,7 @@ from typing import Dict, List, Any
 import asyncio
 import json
 from datetime import datetime
+import socketio
 
 # Add parent directory to path to import ADK agents
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -49,14 +50,25 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Create Socket.IO server
+sio = socketio.AsyncServer(
+    async_mode='asgi',
+    cors_allowed_origins=["http://localhost:3000", "http://localhost:3001", "*"],
+    logger=True,
+    engineio_logger=True
+)
+
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://localhost:3001"],  # React dev servers
+    allow_origins=["http://localhost:3000", "http://localhost:3001", "*"],  # Allow all for Docker
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Combine FastAPI and Socket.IO
+socket_app = socketio.ASGIApp(sio, app)
 
 # Include routers
 app.include_router(search.router, prefix="/api/search", tags=["search"])
@@ -171,10 +183,33 @@ async def websocket_conversation(websocket: WebSocket, conversation_id: str):
         print(f"WebSocket error: {e}")
         conversation_manager.remove_client(conversation_id, websocket)
 
+# Socket.IO event handlers
+@sio.event
+async def connect(sid, environ):
+    print(f"Client {sid} connected")
+
+@sio.event
+async def disconnect(sid):
+    print(f"Client {sid} disconnected")
+
+@sio.event
+async def agent_update(sid, data):
+    """Handle agent status updates"""
+    print(f"Agent update from {sid}: {data}")
+    # Broadcast to all clients
+    await sio.emit('agent_update', data)
+
+@sio.event
+async def search_complete(sid, data):
+    """Handle search completion"""
+    print(f"Search complete from {sid}: {data}")
+    # Broadcast to all clients
+    await sio.emit('search_complete', data)
+
 if __name__ == "__main__":
-    # Run the server
+    # Run the server with Socket.IO
     uvicorn.run(
-        "main:app",
+        "main:socket_app",
         host="0.0.0.0",
         port=8000,
         reload=True,
